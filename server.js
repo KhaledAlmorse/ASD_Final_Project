@@ -1,0 +1,50 @@
+const express = require("express");
+
+const dotenv = require("dotenv");
+dotenv.config({ path: "config.env" });
+
+const morgan = require("morgan");
+
+const ApiError = require("./utils/apiError");
+const globalError = require("./middlware/errMiddlware");
+const dbConnection = require("./config/database");
+const userRoute = require("./routes/userRoutes");
+
+//* DB Connection
+dbConnection();
+
+//*Express app
+const app = express();
+
+//* Middlwares
+app.use(express.json());
+
+if (process.env.MODE_ENV == "development") {
+  app.use(morgan("dev"));
+  console.error(`Mode: ${process.env.MODE_ENV}`);
+}
+
+//*Mount Routes
+app.use("/api/v1/users", userRoute);
+
+app.all("*", (req, res, next) => {
+  next(new ApiError(`can't find this route: ${req.originalUrl}`, 400));
+});
+
+//*Global error handel Middlware(inside the express)
+app.use(globalError);
+
+const PORT = process.env.PORT;
+const server = app.listen(PORT, () => {
+  console.log(`App Running On PORT: ${PORT}`);
+});
+
+//* Global error handle Middlware (outside the express || mongoodb || Server Error)
+process.on("unhandledRejection", (err) => {
+  console.error(`unhandledRejection Errors: ${err.name} | ${err.message}`);
+
+  server.close(() => {
+    console.error(`Shutting down....`);
+    process.exit(1);
+  });
+});
