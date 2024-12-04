@@ -11,7 +11,13 @@ exports.createUserValidator = [
     .notEmpty()
     .withMessage("Email is required..")
     .isEmail()
-    .withMessage("Invalid Email Format"),
+    .withMessage("Invalid Email Format")
+    .custom(async (val) => {
+      const user = await User.findOne({ email: val });
+      if (user) {
+        throw new Error(" Email exist please write another email..");
+      }
+    }),
 
   check("phone")
     .optional()
@@ -40,7 +46,16 @@ exports.updateUserValidator = [
   check("id").isMongoId().withMessage("Invalid user id"),
   check("userName").optional(),
 
-  check("email").optional().isEmail().withMessage("Invalid Email Format"),
+  check("email")
+    .optional()
+    .isEmail()
+    .withMessage("Invalid Email Format")
+    .custom(async (val) => {
+      const user = await User.findOne({ email: val });
+      if (user) {
+        throw new Error(" Email exist please write another email..");
+      }
+    }),
 
   check("phone")
     .optional()
@@ -74,13 +89,12 @@ exports.changePasswordValidator = [
         req.body.currentPassword,
         user.password
       );
-
       if (!isCorrectPassword) {
-        throw new Error("Incorrect current password ");
+        throw new Error(`Current Password Incorrect`);
       }
       //*2-verify Password confirm
       if (val != req.body.confirmPassword) {
-        throw new Error(" Password Confirm Incorrect");
+        throw new Error("Confirm Password Incorrect");
       }
     }),
 

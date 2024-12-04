@@ -21,7 +21,7 @@ app.use(express.json());
 
 if (process.env.MODE_ENV == "development") {
   app.use(morgan("dev"));
-  console.error(`Mode: ${process.env.MODE_ENV}`);
+  console.log(`Mode: ${process.env.MODE_ENV}`);
 }
 
 //*Mount Routes
