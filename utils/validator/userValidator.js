@@ -1,16 +1,34 @@
 const { check } = require("express-validator");
-const slugify = require("slugify");
+const bcrypt = require("bcryptjs");
 
 const validatorMiddlware = require("../../middlware/validatorMiddlware");
+const User = require("../../models/userModel");
 
 exports.createUserValidator = [
-  check("userName")
+  check("userName").notEmpty().withMessage("user name required.."),
+
+  check("email")
     .notEmpty()
-    .withMessage("user name are required")
+    .withMessage("Email is required..")
+    .isEmail()
+    .withMessage("Invalid Email Format"),
+
+  check("phone")
+    .optional()
+    .isMobilePhone(["ar-EG", "ar-SA"])
+    .withMessage("Invaild Phone Number Only Egy _ SA Phone Numbers"),
+
+  check("password").notEmpty().withMessage("Password is required.."),
+  check("confirmPassword")
+    .notEmpty()
+    .withMessage("Password Confirm is required..")
     .custom((val, { req }) => {
-      req.body.slug = slugify(val);
+      if (val != req.body.password) {
+        return Promise.reject(new Error("incorrect password confirmation.."));
+      }
       return true;
     }),
+
   validatorMiddlware,
 ];
 
@@ -20,9 +38,55 @@ exports.geteUserValidator = [
 ];
 exports.updateUserValidator = [
   check("id").isMongoId().withMessage("Invalid user id"),
-  check("userName").notEmpty().withMessage("user name are required"),
+  check("userName").optional(),
+
+  check("email").optional().isEmail().withMessage("Invalid Email Format"),
+
+  check("phone")
+    .optional()
+    .isMobilePhone(["ar-EG", "ar-SA"])
+    .withMessage("Invaild Phone Number Only Egy _ SA Phone Numbers"),
+
+  check("role").optional(),
+];
+
+exports.changePasswordValidator = [
+  check("id").isMongoId().withMessage("Invalid user id"),
+
+  check("currentPassword")
+    .notEmpty()
+    .withMessage("Current Password is required.."),
+
+  check("confirmPassword")
+    .notEmpty()
+    .withMessage("Password Confirm is required.."),
+
+  check("password")
+    .notEmpty()
+    .withMessage("Password is required..")
+    .custom(async (val, { req }) => {
+      //*1-Verify current password
+      const user = await User.findById(req.params.id);
+      if (!user) {
+        throw new Error(`There is no user for this id:${req.params.id}`);
+      }
+      const isCorrectPassword = await bcrypt.compare(
+        req.body.currentPassword,
+        user.password
+      );
+
+      if (!isCorrectPassword) {
+        throw new Error("Incorrect current password ");
+      }
+      //*2-verify Password confirm
+      if (val != req.body.confirmPassword) {
+        throw new Error(" Password Confirm Incorrect");
+      }
+    }),
+
   validatorMiddlware,
 ];
+
 exports.deleteUserValidator = [
   check("id").isMongoId().withMessage("Invalid user id"),
   validatorMiddlware,
