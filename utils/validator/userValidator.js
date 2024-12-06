@@ -5,7 +5,11 @@ const validatorMiddlware = require("../../middlware/validatorMiddlware");
 const User = require("../../models/userModel");
 
 exports.createUserValidator = [
-  check("userName").notEmpty().withMessage("user name required.."),
+  check("userName")
+    .notEmpty()
+    .withMessage("user name required..")
+    .isLength({ max: 20 })
+    .withMessage("Too long user name"),
 
   check("email")
     .notEmpty()

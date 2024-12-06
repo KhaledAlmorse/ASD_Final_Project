@@ -6,6 +6,7 @@ const userSchema = new mongoose.Schema(
     userName: {
       type: String,
       required: [true, "user name required.."],
+      maxlength: [20, "Too long user name"],
     },
 
     email: {
@@ -23,9 +24,10 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["user", "doctor", "parent"],
+      enum: ["user", "doctor", "parent", "admin"],
       default: "user",
     },
+    passwordChangedAt: Date,
   },
   { timestamps: true }
 );

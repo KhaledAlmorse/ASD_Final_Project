@@ -9,6 +9,8 @@ const {
   deleteUser,
 } = require("../services/userServices");
 
+const AuthServices = require("../services/authServices");
+
 const {
   createUserValidator,
   geteUserValidator,
@@ -17,6 +19,8 @@ const {
   deleteUserValidator,
 } = require("../utils/validator/userValidator");
 const router = express();
+
+router.use(AuthServices.protect, AuthServices.allowedTo("admin"));
 
 router.route("/").post(createUserValidator, createUser).get(getAllUsers);
 router
