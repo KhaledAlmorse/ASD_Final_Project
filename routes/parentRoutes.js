@@ -6,16 +6,51 @@ const {
   getSpecificParents,
   updateSpecificParents,
   deleteSpecificParents,
+  getLoggedParentData,
+  updateLoggedParentPassword,
+  updateLoggedParentData,
+  deleteLoggedParentData,
+  activateLoggedParentData,
 } = require("../services/parentServices");
+
+const AuthServices = require("../services/authServices");
 
 const {
   createParentValidator,
   getParentValidaotr,
   updateParentValidator,
   deleteParentValidaotr,
+  changeLoggedParentPasswordValidator,
 } = require("../utils/validator/parentValidator");
 
 const router = express();
+
+//*Protect parent route
+router
+  .route("/getParentData")
+  .get(AuthServices.protectForParent, getLoggedParentData);
+
+router
+  .route("/updateMypassword")
+  .put(
+    AuthServices.protectForParent,
+    changeLoggedParentPasswordValidator,
+    updateLoggedParentPassword
+  );
+
+router
+  .route("/updateMe")
+  .put(AuthServices.protectForParent, updateLoggedParentData);
+
+router
+  .route("/deleteMe")
+  .put(AuthServices.protectForParent, deleteLoggedParentData);
+
+router
+  .route("/activeMe")
+  .put(AuthServices.protectForParent, activateLoggedParentData);
+
+router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
 
 router.route("/").post(createParentValidator, createParent).get(getAllParents);
 router

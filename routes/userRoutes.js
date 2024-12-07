@@ -7,6 +7,11 @@ const {
   updateUser,
   changePassword,
   deleteUser,
+  getLoggedUserData,
+  updateLoggedUserPassword,
+  updateLoggedUserData,
+  deleteLoggedUserData,
+  activateLoggedUserData,
 } = require("../services/userServices");
 
 const AuthServices = require("../services/authServices");
@@ -17,11 +22,38 @@ const {
   updateUserValidator,
   changePasswordValidator,
   deleteUserValidator,
+  changeLoggedUserPasswordValidator,
+  updateLoggedUserDataValidator,
 } = require("../utils/validator/userValidator");
 const router = express();
 
-router.use(AuthServices.protect, AuthServices.allowedTo("admin"));
+router.route("/getMe").get(AuthServices.protectForUser, getLoggedUserData);
+router
+  .route("/updateMypassword")
+  .put(
+    AuthServices.protectForUser,
+    changeLoggedUserPasswordValidator,
+    updateLoggedUserPassword
+  );
 
+router
+  .route("/updateMe")
+  .put(
+    AuthServices.protectForUser,
+    updateLoggedUserDataValidator,
+    updateLoggedUserData
+  );
+
+router
+  .route("/deleteMe")
+  .put(AuthServices.protectForUser, deleteLoggedUserData);
+
+router
+  .route("/activeMe")
+  .put(AuthServices.protectForUser, activateLoggedUserData);
+
+//*Admin
+router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
 router.route("/").post(createUserValidator, createUser).get(getAllUsers);
 router
   .route("/:id")

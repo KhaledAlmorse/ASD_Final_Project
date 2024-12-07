@@ -1,22 +1,11 @@
 const { check } = require("express-validator");
 
 const validatorMiddlware = require("../../middlware/validatorMiddlware");
+const bcrypt = require("bcryptjs");
 
 const User = require("../../models/userModel");
 
 exports.createParentValidator = [
-  check("user")
-    .notEmpty()
-    .withMessage("Parent must bleong to User Id")
-    .isMongoId()
-    .withMessage("Ivalid Id Format")
-    .custom(async (val) => {
-      const user = await User.findById(val);
-      if (!user) {
-        throw new Error(`There is no User for this id ${val}`);
-      }
-    }),
-
   check("childName")
     .notEmpty()
     .withMessage("Child Name is Required..")
@@ -69,5 +58,39 @@ exports.updateParentValidator = [
 ];
 exports.deleteParentValidaotr = [
   check("id").isMongoId().withMessage("Invalid Id Format.."),
+  validatorMiddlware,
+];
+
+exports.changeLoggedParentPasswordValidator = [
+  check("currentPassword")
+    .notEmpty()
+    .withMessage("Current Password is required.."),
+
+  check("confirmPassword")
+    .notEmpty()
+    .withMessage("Password Confirm is required.."),
+
+  check("password")
+    .notEmpty()
+    .withMessage("Password is required..")
+    .custom(async (val, { req }) => {
+      //*1-Verify current password
+      const user = await User.findOne(req.parent.user);
+      if (!user) {
+        throw new Error(`There is no user for this id:${req.user._id}`);
+      }
+      const isCorrectPassword = await bcrypt.compare(
+        req.body.currentPassword,
+        user.password
+      );
+      if (!isCorrectPassword) {
+        throw new Error(`Current Password Incorrect`);
+      }
+      //*2-verify Password confirm
+      if (val != req.body.confirmPassword) {
+        throw new Error("Confirm Password Incorrect");
+      }
+    }),
+
   validatorMiddlware,
 ];

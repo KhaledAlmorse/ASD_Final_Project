@@ -109,3 +109,59 @@ exports.deleteUserValidator = [
   check("id").isMongoId().withMessage("Invalid user id"),
   validatorMiddlware,
 ];
+
+exports.changeLoggedUserPasswordValidator = [
+  check("currentPassword")
+    .notEmpty()
+    .withMessage("Current Password is required.."),
+
+  check("confirmPassword")
+    .notEmpty()
+    .withMessage("Password Confirm is required.."),
+
+  check("password")
+    .notEmpty()
+    .withMessage("Password is required..")
+    .custom(async (val, { req }) => {
+      //*1-Verify current password
+      const user = await User.findById(req.user._id);
+      if (!user) {
+        throw new Error(`There is no user for this id:${req.user._id}`);
+      }
+      const isCorrectPassword = await bcrypt.compare(
+        req.body.currentPassword,
+        user.password
+      );
+      if (!isCorrectPassword) {
+        throw new Error(`Current Password Incorrect`);
+      }
+      //*2-verify Password confirm
+      if (val != req.body.confirmPassword) {
+        throw new Error("Confirm Password Incorrect");
+      }
+    }),
+
+  validatorMiddlware,
+];
+
+exports.updateLoggedUserDataValidator = [
+  check("userName").optional(),
+
+  check("email")
+    .optional()
+    .isEmail()
+    .withMessage("Invalid Email Format")
+    .custom(async (val) => {
+      const user = await User.findOne({ email: val });
+      if (user) {
+        throw new Error(" Email exist please write another email..");
+      }
+    }),
+
+  check("phone")
+    .optional()
+    .isMobilePhone(["ar-EG", "ar-SA"])
+    .withMessage("Invaild Phone Number Only Egy _ SA Phone Numbers"),
+
+  check("role").optional(),
+];

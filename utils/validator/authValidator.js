@@ -50,3 +50,21 @@ exports.loginForUserValidator = [
   check("password").notEmpty().withMessage("Password is required.."),
   validatorMiddlware,
 ];
+
+exports.singupForParentValidator = [
+  check("childName")
+    .notEmpty()
+    .withMessage("Child Name is Required..")
+    .isLength({ max: 20 })
+    .withMessage("Too long Child name.."),
+
+  check("birthday").notEmpty().withMessage("Child Birthday is Required.."),
+
+  check("gender").notEmpty().withMessage("Child Gender is Required.."),
+
+  check("address").notEmpty().withMessage("Child Address is Required.."),
+
+  check("healthDetails").optional(),
+
+  validatorMiddlware,
+];

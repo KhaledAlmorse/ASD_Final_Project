@@ -22,12 +22,26 @@ const userSchema = new mongoose.Schema(
       requird: [true, "Password is required.."],
     },
 
+    active: {
+      type: Boolean,
+      default: true,
+    },
     role: {
       type: String,
       enum: ["user", "doctor", "parent", "admin"],
       default: "user",
     },
     passwordChangedAt: Date,
+    passwordResetCode: String,
+    passwordResetExpire: Date,
+    passwordResetVerfied: Boolean,
+
+    emailChangedAt: Date,
+    emailResetCode: String,
+    emailResetExpire: Date,
+    emailResetVerfied: Boolean,
+
+    passwordChangedAtForParent: Date,
   },
   { timestamps: true }
 );
