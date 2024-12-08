@@ -68,3 +68,20 @@ exports.singupForParentValidator = [
 
   validatorMiddlware,
 ];
+
+exports.singupForDoctorValidator = [
+  check("speciailization")
+    .notEmpty()
+    .withMessage("Doctor Speciailization Required.."),
+  check("qualifications")
+    .notEmpty()
+    .withMessage("Doctor Qualifications Required.."),
+
+  check("medicalLicense")
+    .notEmpty()
+    .withMessage("Doctor Medical License Required.."),
+
+  check("address").notEmpty().withMessage("Doctor Address Required.."),
+
+  validatorMiddlware,
+];

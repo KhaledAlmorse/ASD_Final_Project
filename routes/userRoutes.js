@@ -27,11 +27,18 @@ const {
 } = require("../utils/validator/userValidator");
 const router = express();
 
-router.route("/getMe").get(AuthServices.protectForUser, getLoggedUserData);
+router
+  .route("/getMe")
+  .get(
+    AuthServices.protectForUser,
+    AuthServices.allowedTo("user"),
+    getLoggedUserData
+  );
 router
   .route("/updateMypassword")
   .put(
     AuthServices.protectForUser,
+    AuthServices.allowedTo("user"),
     changeLoggedUserPasswordValidator,
     updateLoggedUserPassword
   );
@@ -40,17 +47,26 @@ router
   .route("/updateMe")
   .put(
     AuthServices.protectForUser,
+    AuthServices.allowedTo("user"),
     updateLoggedUserDataValidator,
     updateLoggedUserData
   );
 
 router
   .route("/deleteMe")
-  .put(AuthServices.protectForUser, deleteLoggedUserData);
+  .put(
+    AuthServices.protectForUser,
+    AuthServices.allowedTo("user"),
+    deleteLoggedUserData
+  );
 
 router
   .route("/activeMe")
-  .put(AuthServices.protectForUser, activateLoggedUserData);
+  .put(
+    AuthServices.protectForUser,
+    AuthServices.allowedTo("user"),
+    activateLoggedUserData
+  );
 
 //*Admin
 router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));

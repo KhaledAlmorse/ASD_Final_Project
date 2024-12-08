@@ -1,0 +1,80 @@
+const express = require("express");
+
+const {
+  createDoctor,
+  getAllDoctors,
+  getSpecificDoctor,
+  updateSpecificDoctor,
+  deleteSpecificDoctor,
+  getLoggedDoctorData,
+  updateLoggedDoctorData,
+  updateLoggedDoctorPassword,
+  deleteLoggedDoctorData,
+  activateLoggedDoctorData,
+} = require("../services/doctorServices");
+
+const {
+  createDoctortValidator,
+  getDoctorValidaotr,
+  updateDoctorValidaotr,
+  deleteDoctorValidaotr,
+  changeLoggedDoctorPasswordValidator,
+} = require("../utils/validator/doctorValidator");
+
+const AuthServices = require("../services/authServices");
+
+const router = express();
+
+//*Protect parent route
+router
+  .route("/getParentData")
+  .get(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("user"),
+    getLoggedDoctorData
+  );
+
+router
+  .route("/updateMypassword")
+  .put(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("user"),
+    changeLoggedDoctorPasswordValidator,
+    updateLoggedDoctorPassword
+  );
+
+router
+  .route("/updateMe")
+  .put(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("user"),
+    updateLoggedDoctorData
+  );
+
+router
+  .route("/deleteMe")
+  .put(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("user"),
+    deleteLoggedDoctorData
+  );
+
+router
+  .route("/activeMe")
+  .put(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("user"),
+    activateLoggedDoctorData
+  );
+
+//*------------------------
+
+//*admin
+router.route("/").post(createDoctortValidator, createDoctor).get(getAllDoctors);
+router
+  .route("/:id")
+  .get(getDoctorValidaotr, getSpecificDoctor)
+  .put(updateDoctorValidaotr, updateSpecificDoctor)
+  .delete(deleteDoctorValidaotr, deleteSpecificDoctor);
+
+module.exports = router;

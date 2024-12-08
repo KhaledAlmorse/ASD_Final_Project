@@ -5,12 +5,15 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 const User = require("../models/userModel");
+const Parent = require("../models/parentModel");
+const Doctor = require("../models/doctorModel");
 
 const ApiError = require("../utils/apiError");
 const sendEmail = require("../utils/sendEmail");
 
 const createToken = require("../utils/createToken");
-const Parent = require("../models/parentModel");
+
+//******* Authentication For User */
 
 /**
  * Singup For User
@@ -89,45 +92,6 @@ exports.verifyEmailResetCode = asyncHandler(async (req, res, next) => {
 
   res.status(200).json({ message: "Verify Success.." });
 });
-/**
- * Singup For User
- * @router Post /api/v1/auth/singupForParent
- * @access public/parent
- */
-exports.singupForParent = asyncHandler(async (req, res, next) => {
-  const parent = await Parent.create({
-    user: req.user._id,
-    childName: req.body.childName,
-    birthday: req.body.birthday,
-    gender: req.body.gender,
-    address: req.body.address,
-    healthDetails: req.body.healthDetails,
-  });
-
-  const token = createToken(parent._id);
-  res.status(200).json({ status: "Success", data: parent, token });
-});
-
-exports.loginForParent = asyncHandler(async (req, res, next) => {
-  //1-get user based on email(from req.body)
-  //2-check if password is correct
-  const currentUser = await User.findOne({ email: req.body.email });
-  if (
-    !currentUser ||
-    !(await bcrypt.compare(req.body.password, currentUser.password))
-  ) {
-    return next(new ApiError(`Invalid Email or Password..`, 404));
-  }
-  console.log(currentUser._id);
-  //3-get parent document for this user_id
-  const parent = await Parent.findOne({ user: currentUser._id }); // Use findOne with a query
-  if (!parent) {
-    return next(new ApiError(`Parent not found for this user.`, 404));
-  }
-  //4-create token and send the data and token to user as resposne
-  const token = createToken(parent._id);
-  res.status(200).json({ data: parent, token });
-});
 
 /**
  * Login For User
@@ -205,6 +169,52 @@ exports.protectForUser = asyncHandler(async (req, res, next) => {
   next();
 });
 
+//******* Authentication For Parnet */
+
+/**
+ * Singup For Parent
+ * @router Post /api/v1/auth/singupForParent
+ * @access public/parent
+ */
+exports.singupForParent = asyncHandler(async (req, res, next) => {
+  const parent = await Parent.create({
+    user: req.user._id,
+    childName: req.body.childName,
+    birthday: req.body.birthday,
+    gender: req.body.gender,
+    address: req.body.address,
+    healthDetails: req.body.healthDetails,
+  });
+
+  const token = createToken(parent._id);
+  res.status(200).json({ status: "Success", data: parent, token });
+});
+/**
+ * Login For Parent
+ * @router Post /api/v1/auth/loginForParent
+ * @access public/parent
+ */
+
+exports.loginForParent = asyncHandler(async (req, res, next) => {
+  //1-get user based on email(from req.body)
+  //2-check if password is correct
+  const currentUser = await User.findOne({ email: req.body.email });
+  if (
+    !currentUser ||
+    !(await bcrypt.compare(req.body.password, currentUser.password))
+  ) {
+    return next(new ApiError(`Invalid Email or Password..`, 404));
+  }
+  //3-get parent document for this user_id
+  const parent = await Parent.findOne({ user: currentUser._id }); // Use findOne with a query
+  if (!parent) {
+    return next(new ApiError(`Parent not found for this user.`, 404));
+  }
+  //4-create token and send the data and token to user as resposne
+  const token = createToken(parent._id);
+  res.status(200).json({ data: parent, token });
+});
+
 exports.protectForParent = asyncHandler(async (req, res, next) => {
   //1-check if token exist , if exist get it
   let token;
@@ -255,11 +265,123 @@ exports.protectForParent = asyncHandler(async (req, res, next) => {
   next();
 });
 
+//******* Authentication For Doctor */
+/**
+ * Singup For Doctor
+ * @router Post /api/v1/auth/singupForDoctor
+ * @access public/Doctor
+ */
+exports.singupForDoctor = asyncHandler(async (req, res, next) => {
+  const doctor = await Doctor.create({
+    user: req.user._id,
+    speciailization: req.body.speciailization,
+    qualifications: req.body.qualifications,
+    medicalLicense: req.body.medicalLicense,
+    address: req.body.address,
+  });
+
+  const token = createToken(doctor._id);
+  res.status(201).json({ data: doctor, token });
+});
+
+/**
+ * Login For Doctor
+ * @router Post /api/v1/auth/loginForDoctor
+ * @access public/Doctor
+ */
+
+exports.loginForDoctor = asyncHandler(async (req, res, next) => {
+  const currentUser = await User.findOne({ email: req.body.email });
+  if (
+    !currentUser ||
+    !(await bcrypt.compare(req.body.password, currentUser.password))
+  ) {
+    return next(new ApiError(`Invalid Email or Password..`, 404));
+  }
+
+  const doctor = await Doctor.findOne({ user: currentUser._id });
+  if (!doctor) {
+    return next(new ApiError(`Doctor not found for this user.`, 404));
+  }
+
+  const token = createToken(doctor._id);
+
+  res.status(200).json({ data: doctor, token });
+});
+
+exports.protectForDoctor = asyncHandler(async (req, res, next) => {
+  //1-check if token exist , if exist get it
+  let token;
+  if (
+    req.headers.authorization &&
+    req.headers.authorization.startsWith("Bearer")
+  ) {
+    token = req.headers.authorization.split(" ")[1];
+  }
+  if (!token) {
+    return next(
+      new ApiError("you are not login, please login to access this route", 401)
+    );
+  }
+  //2-verify token (no change happens ,expired token )
+  const decoded = jwt.verify(token, process.env.JWT_SCRET_KEY);
+
+  //3-check if user exsits
+  const currentDoctor = await Doctor.findById(decoded.userId);
+  if (!currentDoctor) {
+    return next(
+      new ApiError(
+        `The user that belong to this token does no longer exist`,
+        404
+      )
+    );
+  }
+
+  const user = await User.findById(currentDoctor.user);
+
+  if (user.passwordChangedAtForDoctor) {
+    const passChangedTimestamp = parseInt(
+      user.passwordChangedAtForDoctor.getTime() / 1000,
+      10
+    );
+    if (passChangedTimestamp > decoded.iat) {
+      return next(
+        new ApiError(
+          `User recently changed his password, please login again..`,
+          401
+        )
+      );
+    }
+  }
+
+  req.doctor = currentDoctor;
+
+  next();
+});
+
 // @desc:  Authorization[user Permission]
 //["manger","admin"]
 exports.allowedTo = (...roles) =>
   asyncHandler(async (req, res, next) => {
     if (!roles.includes(req.user.role)) {
+      return next(new ApiError("you are not allow to access this route", 403));
+    }
+    next();
+  });
+
+exports.allowedToForParent = (...roles) =>
+  asyncHandler(async (req, res, next) => {
+    const user = await User.findOne({ _id: req.parent.user });
+    if (!roles.includes(user.role)) {
+      return next(new ApiError("you are not allow to access this route", 403));
+    }
+    next();
+  });
+
+exports.allowedToForDoctor = (...roles) =>
+  asyncHandler(async (req, res, next) => {
+    const user = await User.findOne({ _id: req.doctor.user });
+    if (!roles.includes(user.role)) {
       return next(new ApiError("you are not allow to access this route", 403));
     }
     next();

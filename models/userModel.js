@@ -42,6 +42,7 @@ const userSchema = new mongoose.Schema(
     emailResetVerfied: Boolean,
 
     passwordChangedAtForParent: Date,
+    passwordChangedAtForDoctor: Date,
   },
   { timestamps: true }
 );

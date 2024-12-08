@@ -88,11 +88,11 @@ exports.deleteSpecificParents = asyncHandler(async (req, res, next) => {
   res.status(200).json({ msg: "Deleted...." });
 });
 
-// /**
-//  * Get Logged Parent
-//  * @router Get /api/v1/parents/getMe
-//  * @access protect/parent
-//  */
+/**
+ * Get Logged Parent
+ * @router Get /api/v1/parents/getMe
+ * @access protect/parent
+ */
 exports.getLoggedParentData = asyncHandler(async (req, res, next) => {
   const parent = await Parent.findById(req.parent._id).populate({
     path: "user",
@@ -167,14 +167,14 @@ exports.updateLoggedParentData = asyncHandler(async (req, res, next) => {
 
 /**
  * Delete Parent Data
- * @router Delete /api/v1/users/deleteMe
- * @access private/user
+ * @router Delete /api/v1/parents/deleteMe
+ * @access private/Parent
  */
 exports.deleteLoggedParentData = asyncHandler(async (req, res, next) => {
   const user = await User.findByIdAndUpdate(req.parent.user, { active: false });
   if (!user) {
     return next(
-      new ApiError(`There is no user for this id ${req.user._id}`, 404)
+      new ApiError(`There is no user for this id ${req.parent.user}`, 404)
     );
   }
   res.status(200).json({ status: "deActivate Success" });
@@ -183,13 +183,13 @@ exports.deleteLoggedParentData = asyncHandler(async (req, res, next) => {
 /**
  * Active Parent Data
  * @router Delete /api/v1/parents/activeMe
- * @access private/user
+ * @access private/parent
  */
 exports.activateLoggedParentData = asyncHandler(async (req, res, next) => {
   const user = await User.findByIdAndUpdate(req.parent.user, { active: true });
   if (!user) {
     return next(
-      new ApiError(`There is no user for this id ${req.user._id}`, 404)
+      new ApiError(`There is no user for this id ${req.parent.user}`, 404)
     );
   }
   res.status(200).json({ status: "Activate Success" });

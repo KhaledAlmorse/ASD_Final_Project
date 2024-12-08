@@ -4,7 +4,7 @@ const parentSchema = new mongoose.Schema(
   {
     user: {
       type: mongoose.Schema.ObjectId,
-      required: [true, "Parent must belong to User.."],
+      required: [true, "Parent must belong to UserId.."],
       ref: "User",
     },
 

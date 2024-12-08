@@ -28,27 +28,44 @@ const router = express();
 //*Protect parent route
 router
   .route("/getParentData")
-  .get(AuthServices.protectForParent, getLoggedParentData);
+  .get(
+    AuthServices.protectForParent,
+    AuthServices.allowedToForParent("user"),
+    getLoggedParentData
+  );
 
 router
   .route("/updateMypassword")
   .put(
     AuthServices.protectForParent,
+    AuthServices.allowedToForParent("user"),
     changeLoggedParentPasswordValidator,
     updateLoggedParentPassword
   );
 
 router
   .route("/updateMe")
-  .put(AuthServices.protectForParent, updateLoggedParentData);
+  .put(
+    AuthServices.protectForParent,
+    AuthServices.allowedToForParent("user"),
+    updateLoggedParentData
+  );
 
 router
   .route("/deleteMe")
-  .put(AuthServices.protectForParent, deleteLoggedParentData);
+  .put(
+    AuthServices.protectForParent,
+    AuthServices.allowedToForParent("user"),
+    deleteLoggedParentData
+  );
 
 router
   .route("/activeMe")
-  .put(AuthServices.protectForParent, activateLoggedParentData);
+  .put(
+    AuthServices.protectForParent,
+    AuthServices.allowedToForParent("user"),
+    activateLoggedParentData
+  );
 
 router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
 
