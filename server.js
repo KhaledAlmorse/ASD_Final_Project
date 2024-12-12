@@ -1,3 +1,5 @@
+const path = require("path");
+
 const express = require("express");
 
 const dotenv = require("dotenv");
@@ -23,6 +25,7 @@ const app = express();
 
 //* Middlwares
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "uploads")));
 
 if (process.env.MODE_ENV == "development") {
   app.use(morgan("dev"));

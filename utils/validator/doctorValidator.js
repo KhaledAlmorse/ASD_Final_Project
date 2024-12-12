@@ -5,16 +5,6 @@ const bcrypt = require("bcryptjs");
 const User = require("../../models/userModel");
 
 exports.createDoctortValidator = [
-  check("user")
-    .notEmpty()
-    .withMessage("Doctor Must belong to UserId.")
-    .custom(async (val) => {
-      const user = await User.findById(val);
-      if (!user) {
-        throw new Error(`The Doctor must belong to userId:,${val}`);
-      }
-    }),
-
   check("speciailization")
     .notEmpty()
     .withMessage("Doctor Speciailization Required.."),
@@ -24,7 +14,7 @@ exports.createDoctortValidator = [
 
   check("medicalLicense")
     .notEmpty()
-    .withMessage("Doctor Medical License Required.."),
+    .withMessage("Doctor Medical License Required..."),
 
   check("address").notEmpty().withMessage("Doctor Address Required.."),
 

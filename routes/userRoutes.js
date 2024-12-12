@@ -12,6 +12,8 @@ const {
   updateLoggedUserData,
   deleteLoggedUserData,
   activateLoggedUserData,
+  uploadUserImage,
+  resizeImage,
 } = require("../services/userServices");
 
 const AuthServices = require("../services/authServices");
@@ -70,11 +72,14 @@ router
 
 //*Admin
 router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
-router.route("/").post(createUserValidator, createUser).get(getAllUsers);
+router
+  .route("/")
+  .post(uploadUserImage, resizeImage, createUserValidator, createUser)
+  .get(getAllUsers);
 router
   .route("/:id")
   .get(geteUserValidator, getSpecificUser)
-  .put(updateUserValidator, updateUser)
+  .put(uploadUserImage, resizeImage, updateUserValidator, updateUser)
   .delete(deleteUserValidator, deleteUser);
 
 router

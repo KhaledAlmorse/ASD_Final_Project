@@ -31,4 +31,19 @@ const doctorSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+const setMedicalURL = (doc) => {
+  if (doc.medicalLicense) {
+    const medicalURL = `${process.env.BASE_URL}/doctors/${doc.medicalLicense}`;
+    doc.medicalLicense = medicalURL;
+  }
+};
+
+//* findOne, findAll,and update
+doctorSchema.post("init", (doc) => {
+  setMedicalURL(doc);
+});
+//*create
+doctorSchema.post("save", (doc) => {
+  setMedicalURL(doc);
+});
 module.exports = mongoose.model("Doctor", doctorSchema);

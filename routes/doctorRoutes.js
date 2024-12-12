@@ -11,6 +11,7 @@ const {
   updateLoggedDoctorPassword,
   deleteLoggedDoctorData,
   activateLoggedDoctorData,
+  uploadDoctorMedicalLicense,
 } = require("../services/doctorServices");
 
 const {
@@ -69,8 +70,12 @@ router
 
 //*------------------------
 
+router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
 //*admin
-router.route("/").post(createDoctortValidator, createDoctor).get(getAllDoctors);
+router
+  .route("/")
+  .post(uploadDoctorMedicalLicense, createDoctortValidator, createDoctor)
+  .get(getAllDoctors);
 router
   .route("/:id")
   .get(getDoctorValidaotr, getSpecificDoctor)

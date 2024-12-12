@@ -1,10 +1,37 @@
 const asyncHandler = require("express-async-handler");
 const bcrypt = require("bcryptjs");
+const multer = require("multer");
+const { v4: uuidv4 } = require("uuid");
 
 const ApiError = require("../utils/apiError");
 const Doctor = require("../models/doctorModel");
 const User = require("../models/userModel");
 const createToken = require("../utils/createToken");
+
+//*DiskStorage engine
+const multerStorage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, "uploads/Doctors");
+  },
+  filename: function (req, file, cb) {
+    const ext = file.mimetype.split("/")[1];
+    const filename = `Doctor-${uuidv4()}-${Date.now()}.${ext}`;
+    cb(null, filename);
+    //*save medicalLicense into DB
+    req.body.medicalLicense = filename;
+  },
+});
+
+const multerFilter = function (req, file, cb) {
+  if (file.mimetype.split("/")[1] == "pdf") {
+    cb(null, true);
+  } else {
+    cb(new ApiError(`Only Pdf Allowed`, 400), false);
+  }
+};
+
+const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
+exports.uploadDoctorMedicalLicense = upload.single("medicalLicense");
 
 /**
  * Create Doctor
@@ -14,7 +41,7 @@ const createToken = require("../utils/createToken");
 
 exports.createDoctor = asyncHandler(async (req, res, next) => {
   const doctor = await Doctor.create({
-    user: req.body.user,
+    user: req.user,
     speciailization: req.body.speciailization,
     qualifications: req.body.qualifications,
     medicalLicense: req.body.medicalLicense,

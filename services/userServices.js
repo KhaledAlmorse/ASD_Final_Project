@@ -1,11 +1,53 @@
 const asyncHandler = require("express-async-handler");
 const bcrypt = require("bcryptjs");
+const multer = require("multer");
+const { v4: uuidv4 } = require("uuid");
+const sharp = require("sharp");
 
 const ApiError = require("../utils/apiError");
 const User = require("../models/userModel");
 
 const createToken = require("../utils/createToken");
 
+//*1- DiskStorage engine
+// const multerStorage = multer.diskStorage({
+//   destination: function (req, file, cb) {
+//     cb(null, "uploads/Users");
+//   },
+//   filename: function (req, file, cb) {
+//     const ext = file.mimetype.split("/")[1];
+//     const filename = `User-${uuidv4()}-${Date.now()}.${ext}`;
+//     cb(null, filename);
+//   },
+// });
+//*2- memoryStorage engine
+const multerStorage = multer.memoryStorage();
+
+const multerFilter = function (req, file, cb) {
+  if (file.mimetype.startsWith("image")) {
+    cb(null, true);
+  } else {
+    cb(new ApiError(`Only Image Allowed`, 400), false);
+  }
+};
+
+const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
+
+exports.uploadUserImage = upload.single("image");
+
+exports.resizeImage = asyncHandler(async (req, res, next) => {
+  if (req.file) {
+    const filename = `User-${uuidv4()}-${Date.now()}.jpeg`;
+    await sharp(req.file.buffer)
+      .resize(600, 600)
+      .toFormat("jpeg")
+      .jpeg({ quality: 90 })
+      .toFile(`uploads/Users/${filename}`);
+
+    req.body.image = filename;
+  }
+  next();
+});
 /**
  * Create User
  * @router Post /api/v1/users
