@@ -26,12 +26,12 @@ const AuthServices = require("../services/authServices");
 
 const router = express();
 
-//*Protect parent route
+//*Protect doctor route
 router
-  .route("/getParentData")
+  .route("/getdoctorData")
   .get(
     AuthServices.protectForDoctor,
-    AuthServices.allowedToForDoctor("user"),
+    AuthServices.allowedToForDoctor("doctor"),
     getLoggedDoctorData
   );
 
@@ -39,7 +39,7 @@ router
   .route("/updateMypassword")
   .put(
     AuthServices.protectForDoctor,
-    AuthServices.allowedToForDoctor("user"),
+    AuthServices.allowedToForDoctor("doctor"),
     changeLoggedDoctorPasswordValidator,
     updateLoggedDoctorPassword
   );
@@ -48,7 +48,7 @@ router
   .route("/updateMe")
   .put(
     AuthServices.protectForDoctor,
-    AuthServices.allowedToForDoctor("user"),
+    AuthServices.allowedToForDoctor("doctor"),
     updateLoggedDoctorData
   );
 
@@ -56,7 +56,7 @@ router
   .route("/deleteMe")
   .put(
     AuthServices.protectForDoctor,
-    AuthServices.allowedToForDoctor("user"),
+    AuthServices.allowedToForDoctor("doctor"),
     deleteLoggedDoctorData
   );
 
@@ -64,7 +64,7 @@ router
   .route("/activeMe")
   .put(
     AuthServices.protectForDoctor,
-    AuthServices.allowedToForDoctor("user"),
+    AuthServices.allowedToForDoctor("doctor"),
     activateLoggedDoctorData
   );
 

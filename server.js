@@ -16,6 +16,7 @@ const userRoute = require("./routes/userRoutes");
 const parentRoute = require("./routes/parentRoutes");
 const authRoute = require("./routes/authRoutes");
 const doctorRoute = require("./routes/doctorRoutes");
+const appointmentRoute = require("./routes/appointmentRoutes");
 
 //* DB Connection
 dbConnection();
@@ -37,6 +38,7 @@ app.use("/api/v1/users", userRoute);
 app.use("/api/v1/parents", parentRoute);
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/doctors", doctorRoute);
+app.use("/api/v1/appointment", appointmentRoute);
 
 app.all("*", (req, res, next) => {
   next(new ApiError(`can't find this route: ${req.originalUrl}`, 400));

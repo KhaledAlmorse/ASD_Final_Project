@@ -5,6 +5,7 @@ const ApiError = require("../utils/apiError");
 const Parent = require("../models/parentModel");
 const User = require("../models/userModel");
 const createToken = require("../utils/createToken");
+const factory = require("./handlersFactory");
 
 /**
  * Create Parent
@@ -12,17 +13,7 @@ const createToken = require("../utils/createToken");
  * @access private/parent
  */
 
-exports.createParent = asyncHandler(async (req, res) => {
-  const parent = await Parent.create({
-    user: req.user._id,
-    childName: req.body.childName,
-    birthday: req.body.birthday,
-    gender: req.body.gender,
-    address: req.body.address,
-    healthDetails: req.body.healthDetails,
-  });
-  res.status(201).json({ data: parent });
-});
+exports.createParent = factory.createOne(Parent);
 
 /**
  * Get All Parent
@@ -30,47 +21,21 @@ exports.createParent = asyncHandler(async (req, res) => {
  * @access private/Parent
  */
 
-exports.getAllParents = asyncHandler(async (req, res) => {
-  const parent = await Parent.find({});
-  res.status(200).json({ results: parent.length, data: parent });
-});
-
+exports.getAllParents = factory.getAll(Parent);
 /**
  * Get Specific Parent
  * @router Post /api/v1/parents/:id
  * @access private/Parent
  */
 
-exports.getSpecificParents = asyncHandler(async (req, res, next) => {
-  const parent = await Parent.findById(req.params.id).populate({
-    path: "user",
-    select: "userName email -_id",
-  });
-  if (!parent) {
-    return next(
-      new ApiError(`There is no Parent for this Id:${req.params.id}`)
-    );
-  }
-  res.status(200).json({ results: parent.length, data: parent });
-});
-
+exports.getSpecificParents = factory.getOne(Parent);
 /**
  * Update Specific Parent
  * @router Put /api/v1/parents/:id
  * @access private/Parent
  */
 
-exports.updateSpecificParents = asyncHandler(async (req, res, next) => {
-  const parent = await Parent.findByIdAndUpdate(req.params.id, req.body, {
-    new: true,
-  });
-  if (!parent) {
-    return next(
-      new ApiError(`There is no Parent for this Id:${req.params.id}`)
-    );
-  }
-  res.status(200).json({ data: parent });
-});
+exports.updateSpecificParents = factory.updateOne(Parent);
 
 /**
  * Delete Specific Parent
@@ -78,15 +43,7 @@ exports.updateSpecificParents = asyncHandler(async (req, res, next) => {
  * @access private/Parent
  */
 
-exports.deleteSpecificParents = asyncHandler(async (req, res, next) => {
-  const parent = await Parent.findByIdAndDelete(req.params.id);
-  if (!parent) {
-    return next(
-      new ApiError(`There is no Parent for this Id:${req.params.id}`)
-    );
-  }
-  res.status(200).json({ msg: "Deleted...." });
-});
+exports.deleteSpecificParents = factory.deleteOne(Parent);
 
 /**
  * Get Logged Parent

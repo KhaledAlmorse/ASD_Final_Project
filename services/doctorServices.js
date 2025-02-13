@@ -7,6 +7,7 @@ const ApiError = require("../utils/apiError");
 const Doctor = require("../models/doctorModel");
 const User = require("../models/userModel");
 const createToken = require("../utils/createToken");
+const factory = require("./handlersFactory");
 
 //*DiskStorage engine
 const multerStorage = multer.diskStorage({
@@ -39,17 +40,7 @@ exports.uploadDoctorMedicalLicense = upload.single("medicalLicense");
  * @access private/doctor
  */
 
-exports.createDoctor = asyncHandler(async (req, res, next) => {
-  const doctor = await Doctor.create({
-    user: req.user,
-    speciailization: req.body.speciailization,
-    qualifications: req.body.qualifications,
-    medicalLicense: req.body.medicalLicense,
-    address: req.body.address,
-  });
-
-  res.status(201).json({ status: "Success", data: doctor });
-});
+exports.createDoctor = factory.createOne(Doctor);
 
 /**
  * Get All Doctor
@@ -57,65 +48,28 @@ exports.createDoctor = asyncHandler(async (req, res, next) => {
  * @access private/doctor
  */
 
-exports.getAllDoctors = asyncHandler(async (req, res, next) => {
-  const doctor = await Doctor.find({});
-  res
-    .status(200)
-    .json({ stauts: "Success", Results: doctor.length, data: doctor });
-});
+exports.getAllDoctors = factory.getAll(Doctor);
 
 /**
  * Get Spesific Doctor
  * @router Get /api/v1/doctors/:id
  * @access private/doctor
  */
-exports.getSpecificDoctor = asyncHandler(async (req, res, next) => {
-  const doctor = await Doctor.findById(req.params.id).populate({
-    path: "user",
-    select: "userName email password",
-  });
-  if (!doctor) {
-    return next(
-      new ApiError(`There is no doctor for this id: ${req.params.id}`)
-    );
-  }
-
-  res.status(200).json({ status: "Success", data: doctor });
-});
+exports.getSpecificDoctor = factory.getOne(Doctor);
 
 /**
  * Update Doctor Data
  * @router Put /api/v1/doctors/:id
  * @access private/doctor
  */
-exports.updateSpecificDoctor = asyncHandler(async (req, res, next) => {
-  const doctor = await Doctor.findByIdAndUpdate(req.params.id, req.body, {
-    new: true,
-  });
-
-  if (!doctor) {
-    return next(
-      new ApiError(`There is no doctor for this id: ${req.params.id}`)
-    );
-  }
-  res.status(200).json({ status: "Success", data: doctor });
-});
+exports.updateSpecificDoctor = factory.updateOne(Doctor);
 /**
  * Delete Doctor Data
  * @router Delete /api/v1/doctors/:id
  * @access private/doctor
  */
 
-exports.deleteSpecificDoctor = asyncHandler(async (req, res, next) => {
-  const doctor = await Doctor.findByIdAndDelete(req.params.id);
-  if (!doctor) {
-    return next(
-      new ApiError(`There is no doctor for this id: ${req.params.id}`)
-    );
-  }
-  res.status(200).json({ status: "Deleted..." });
-});
-
+exports.deleteSpecificDoctor = factory.deleteOne(Doctor);
 /**
  * Get Logged Doctor
  * @router Get /api/v1/doctors/getMe

@@ -21,7 +21,7 @@ const createToken = require("../utils/createToken");
  * @access public/parent
  */
 
-exports.singupForUser = asyncHandler(async (req, res) => {
+exports.singupForUser = asyncHandler(async (req, res, next) => {
   //*1- create User
   const user = await User.create({
     userName: req.body.userName,
@@ -110,9 +110,9 @@ exports.loginForUser = asyncHandler(async (req, res, next) => {
     );
   }
 
-  user.emailResetCode = undefined;
-  user.emailResetExpire = undefined;
-  user.emailResetVerfied = undefined;
+  // user.emailResetCode = undefined;
+  // user.emailResetExpire = undefined;
+  // user.emailResetVerfied = undefined;
   // await user.save();
 
   const token = createToken(user._id);
@@ -210,6 +210,9 @@ exports.loginForParent = asyncHandler(async (req, res, next) => {
   if (!parent) {
     return next(new ApiError(`Parent not found for this user.`, 404));
   }
+  currentUser.role = "parent";
+  await currentUser.save();
+
   //4-create token and send the data and token to user as resposne
   const token = createToken(parent._id);
   res.status(200).json({ data: parent, token });
@@ -303,6 +306,8 @@ exports.loginForDoctor = asyncHandler(async (req, res, next) => {
   if (!doctor) {
     return next(new ApiError(`Doctor not found for this user.`, 404));
   }
+  currentUser.role = "doctor";
+  await currentUser.save();
 
   const token = createToken(doctor._id);
 

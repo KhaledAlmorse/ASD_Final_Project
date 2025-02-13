@@ -27,9 +27,20 @@ const doctorSchema = new mongoose.Schema(
       type: String,
       required: [true, "Doctor Address Required.."],
     },
+
+    //**
+    availableDays: [{ type: String }], // e.g., ["Monday", "Wednesday", "Friday"]
   },
   { timestamps: true }
 );
+
+doctorSchema.pre(/^find/, function (next) {
+  this.populate({
+    path: "user",
+    select: "userName email",
+  });
+  next();
+});
 
 const setMedicalURL = (doc) => {
   if (doc.medicalLicense) {
@@ -46,4 +57,5 @@ doctorSchema.post("init", (doc) => {
 doctorSchema.post("save", (doc) => {
   setMedicalURL(doc);
 });
+
 module.exports = mongoose.model("Doctor", doctorSchema);

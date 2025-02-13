@@ -45,7 +45,7 @@ const userSchema = new mongoose.Schema(
     //*Change Password for parent
     passwordChangedAtForParent: Date,
 
-    //*Change Password for parent
+    //*Change Password for Doctor
     passwordChangedAtForDoctor: Date,
 
     image: String,

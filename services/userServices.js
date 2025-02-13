@@ -6,8 +6,8 @@ const sharp = require("sharp");
 
 const ApiError = require("../utils/apiError");
 const User = require("../models/userModel");
-
 const createToken = require("../utils/createToken");
+const factory = require("./handlersFactory");
 
 //*1- DiskStorage engine
 // const multerStorage = multer.diskStorage({
@@ -54,20 +54,14 @@ exports.resizeImage = asyncHandler(async (req, res, next) => {
  * @access private/user
  */
 
-exports.createUser = asyncHandler(async (req, res) => {
-  const user = await User.create(req.body);
-  res.status(201).json({ data: user });
-});
+exports.createUser = factory.createOne(User);
 
 /**
  * Get All User
  * @router Get /api/v1/users
  * @access private/user
  */
-exports.getAllUsers = asyncHandler(async (req, res) => {
-  const user = await User.find();
-  res.status(200).json({ results: user.length, data: user });
-});
+exports.getAllUsers = factory.getAll(User);
 
 /**
  * Get Spesific User
@@ -75,37 +69,21 @@ exports.getAllUsers = asyncHandler(async (req, res) => {
  * @access private/user
  */
 
-exports.getSpecificUser = asyncHandler(async (req, res, next) => {
-  const id = req.params.id;
-  const user = await User.findById(id);
-  if (!user) {
-    return next(new ApiError(`There is no user for this id ${id}`, 404));
-  }
-  res.status(200).json({ data: user });
-});
+exports.getSpecificUser = factory.getOne(User);
 
 /**
  * Update User Data
  * @router Put /api/v1/users/:id
  * @access private/user
  */
-exports.updateUser = asyncHandler(async (req, res, next) => {
-  const id = req.params.id;
-  const user = await User.findByIdAndUpdate(
-    id,
-    {
-      userName: req.body.userName,
-      phone: req.body.phone,
-      email: req.body.email,
-      role: req.body.role,
-    },
-    { new: true }
-  );
-  if (!user) {
-    return next(new ApiError(`There is no user for this id ${id}`, 404));
-  }
-  res.status(200).json({ data: user });
-});
+exports.updateUser = factory.updateOne(User);
+
+/**
+ * Delete User Data
+ * @router Delete /api/v1/users/:id
+ * @access private/user
+ */
+exports.deleteUser = factory.deleteOne(User);
 
 /**
  * Update User Password
@@ -126,20 +104,6 @@ exports.changePassword = asyncHandler(async (req, res, next) => {
     return next(new ApiError(`There is no user for this id ${id}`, 404));
   }
   res.status(200).json({ data: user });
-});
-
-/**
- * Delete User Data
- * @router Delete /api/v1/users/:id
- * @access private/user
- */
-exports.deleteUser = asyncHandler(async (req, res, next) => {
-  const id = req.params.id;
-  const user = await User.findByIdAndDelete(id);
-  if (!user) {
-    return next(new ApiError(`There is no user for this id ${id}`, 404));
-  }
-  res.status(200).json({ msg: "Deleted..." });
 });
 
 /**

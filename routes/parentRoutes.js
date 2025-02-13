@@ -30,7 +30,7 @@ router
   .route("/getParentData")
   .get(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("user"),
+    AuthServices.allowedToForParent("parent"),
     getLoggedParentData
   );
 
@@ -38,7 +38,7 @@ router
   .route("/updateMypassword")
   .put(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("user"),
+    AuthServices.allowedToForParent("parent"),
     changeLoggedParentPasswordValidator,
     updateLoggedParentPassword
   );
@@ -47,7 +47,7 @@ router
   .route("/updateMe")
   .put(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("user"),
+    AuthServices.allowedToForParent("parent"),
     updateLoggedParentData
   );
 
@@ -55,7 +55,7 @@ router
   .route("/deleteMe")
   .put(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("user"),
+    AuthServices.allowedToForParent("parent"),
     deleteLoggedParentData
   );
 
@@ -63,7 +63,7 @@ router
   .route("/activeMe")
   .put(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("user"),
+    AuthServices.allowedToForParent("parent"),
     activateLoggedParentData
   );
 

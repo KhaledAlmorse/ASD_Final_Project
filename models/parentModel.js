@@ -37,4 +37,12 @@ const parentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+parentSchema.pre(/^find/, function (next) {
+  this.populate({
+    path: "user",
+    select: "userName email",
+  });
+  next();
+});
+
 module.exports = mongoose.model("Parent", parentSchema);
