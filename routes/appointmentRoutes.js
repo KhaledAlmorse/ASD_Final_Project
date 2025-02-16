@@ -11,6 +11,16 @@ const {
   getAllBookings,
 } = require("../services/appointmentServices");
 
+const {
+  createAppointmentValidator,
+  bookAppointmentValidator,
+  confirmAppointmentValidator,
+  getAvailableAppointmentsValidator,
+  updateAppointmentValidator,
+  getDoctorAppointmentsValidator,
+  cancelAppointmentValidator,
+} = require("../utils/validator/appointmentValidator");
+
 const AuthServices = require("../services/authServices");
 
 const router = express();
@@ -20,6 +30,7 @@ router
   .post(
     AuthServices.protectForDoctor,
     AuthServices.allowedToForDoctor("doctor"),
+    createAppointmentValidator,
     createAppointment
   );
 router
@@ -27,6 +38,7 @@ router
   .get(
     AuthServices.protectForDoctor,
     AuthServices.allowedToForDoctor("doctor"),
+    getDoctorAppointmentsValidator,
     getDoctorAppointments
   );
 router
@@ -34,6 +46,7 @@ router
   .put(
     AuthServices.protectForDoctor,
     AuthServices.allowedToForDoctor("doctor"),
+    updateAppointmentValidator,
     updateAppointment
   );
 
@@ -42,6 +55,7 @@ router
   .post(
     AuthServices.protectForUser,
     AuthServices.allowedTo("user"),
+    bookAppointmentValidator,
     bookAppointment
   );
 
@@ -53,7 +67,9 @@ router
     getPatientBookings
   );
 
-router.route("/getapp").get(getAvailableAppointments);
+router
+  .route("/getapp")
+  .get(getAvailableAppointmentsValidator, getAvailableAppointments);
 router.route("/getall").get(getAllBookings);
 
 router
@@ -61,6 +77,7 @@ router
   .get(
     AuthServices.protectForDoctor,
     AuthServices.allowedToForDoctor("doctor"),
+    confirmAppointmentValidator,
     confirmAppointment
   );
 
@@ -69,6 +86,7 @@ router
   .get(
     AuthServices.protectForUser,
     AuthServices.allowedTo("user"),
+    cancelAppointmentValidator,
     cancelAppointment
   );
 

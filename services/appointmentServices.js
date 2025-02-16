@@ -16,7 +16,9 @@ exports.createAppointment = asyncHandler(async (req, res, next) => {
 
   const doctor = await Doctor.findById(doctorId);
   if (!doctor) {
-    return next(new ApiError(`There is no doctor for this id${doctorId}`, 404));
+    return next(
+      new ApiError(`There is no doctor for this id :${doctorId}`, 404)
+    );
   }
 
   const appointments = availableSlots.map((slot) => ({
@@ -36,6 +38,14 @@ exports.createAppointment = asyncHandler(async (req, res, next) => {
 //** 2- get Doctor Appointments
 exports.getDoctorAppointments = asyncHandler(async (req, res, next) => {
   const { doctorId } = req.body;
+
+  const doctor = await Doctor.findById(doctorId);
+  if (!doctor) {
+    return next(
+      new ApiError(`There is no doctor for this id :${doctorId}`, 404)
+    );
+  }
+
   const appointment = await Appointment.find({
     doctorId,
     status: "booked",
@@ -48,6 +58,17 @@ exports.getDoctorAppointments = asyncHandler(async (req, res, next) => {
 exports.updateAppointment = asyncHandler(async (req, res, next) => {
   const { appointmentId, date, time } = req.body;
   const appointment = await Appointment.findById(appointmentId);
+
+  const doctor = await Doctor.findById(appointment.doctorId);
+
+  if (!doctor) {
+    return next(
+      new ApiError(
+        `The Doctor Belong To This Appointment No longer Exist Id: ${appointment.doctorId}`,
+        404
+      )
+    );
+  }
 
   if (!appointment) {
     return next(
@@ -100,6 +121,13 @@ exports.getAvailableAppointments = asyncHandler(async (req, res, next) => {
 exports.bookAppointment = asyncHandler(async (req, res, next) => {
   const { doctorId, date, time } = req.body;
   const userId = req.user._id;
+
+  const doctor = await Doctor.findById(doctorId);
+  if (!doctor) {
+    return next(
+      new ApiError(`There is no doctor for this id :${doctorId}`, 404)
+    );
+  }
 
   const appointment = await Appointment.findOne({
     doctorId,
@@ -159,6 +187,12 @@ exports.cancelAppointment = asyncHandler(async (req, res, next) => {
       new ApiError(`There is no appointment for this id:${appointmentId}`, 404)
     );
   }
+
+  const user = await User.findById(appointment.userId);
+  if (!user) {
+    return next(new ApiError(`User not found for this appointment`, 404));
+  }
+
   if (appointment.userId.toString() !== req.user._id.toString()) {
     return next(
       new ApiError(
@@ -169,11 +203,6 @@ exports.cancelAppointment = asyncHandler(async (req, res, next) => {
   }
   appointment.status = "cancelled";
   await appointment.save();
-
-  const user = await User.findById(appointment.userId);
-  if (!user) {
-    return next(new ApiError(`User not found for this appointment`, 404));
-  }
 
   const doctor = await Doctor.findById(appointment.doctorId);
   const user_doctor = await User.findById(doctor.user);
@@ -208,6 +237,11 @@ exports.confirmAppointment = asyncHandler(async (req, res, next) => {
     );
   }
 
+  const user = await User.findById(appointment.userId);
+  if (!user) {
+    return next(new ApiError(`User not found for this appointment`, 404));
+  }
+
   if (appointment.doctorId.toString() !== req.doctor._id.toString()) {
     return next(
       new ApiError(
@@ -219,11 +253,6 @@ exports.confirmAppointment = asyncHandler(async (req, res, next) => {
 
   appointment.status = "confirmed";
   await appointment.save();
-
-  const user = await User.findById(appointment.userId);
-  if (!user) {
-    return next(new ApiError(`User not found for this appointment`, 404));
-  }
 
   const doctor = await Doctor.findById(appointment.doctorId);
   const user_doctor = await User.findById(doctor.user);

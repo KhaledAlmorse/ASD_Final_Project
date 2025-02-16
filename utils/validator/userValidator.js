@@ -39,6 +39,8 @@ exports.createUserValidator = [
       return true;
     }),
 
+  check("age").notEmpty().withMessage("Age is Required..").isNumeric(),
+
   validatorMiddlware,
 ];
 

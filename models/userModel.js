@@ -22,6 +22,11 @@ const userSchema = new mongoose.Schema(
       requird: [true, "Password is required.."],
     },
 
+    age: {
+      type: Number,
+      requird: [true, "Age is required.."],
+    },
+
     active: {
       type: Boolean,
       default: true,

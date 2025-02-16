@@ -18,6 +18,11 @@ exports.createDoctortValidator = [
 
   check("address").notEmpty().withMessage("Doctor Address Required.."),
 
+  check("Session_price")
+    .notEmpty()
+    .withMessage("Doctor Session Price Required..")
+    .isNumeric(),
+
   validatorMiddlware,
 ];
 

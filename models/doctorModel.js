@@ -27,6 +27,10 @@ const doctorSchema = new mongoose.Schema(
       type: String,
       required: [true, "Doctor Address Required.."],
     },
+    Session_price: {
+      type: Number,
+      required: [true, "Doctor Session Price Required.."],
+    },
 
     //**
     availableDays: [{ type: String }], // e.g., ["Monday", "Wednesday", "Friday"]
