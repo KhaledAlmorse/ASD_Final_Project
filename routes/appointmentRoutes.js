@@ -8,7 +8,8 @@ const {
   cancelAppointment,
   getDoctorAppointments,
   updateAppointment,
-  getAllBookings,
+  getAllAppointment,
+  deleteAppointment,
 } = require("../services/appointmentServices");
 
 const {
@@ -19,6 +20,7 @@ const {
   updateAppointmentValidator,
   getDoctorAppointmentsValidator,
   cancelAppointmentValidator,
+  deleteAppointmentValidator,
 } = require("../utils/validator/appointmentValidator");
 
 const AuthServices = require("../services/authServices");
@@ -49,12 +51,20 @@ router
     updateAppointmentValidator,
     updateAppointment
   );
+router
+  .route("/deleteAppointment")
+  .delete(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("doctor"),
+    deleteAppointmentValidator,
+    deleteAppointment
+  );
 
 router
   .route("/bookAppointment")
   .post(
-    AuthServices.protectForUser,
-    AuthServices.allowedTo("user"),
+    AuthServices.protectForParent,
+    AuthServices.allowedToForParent("parent"),
     bookAppointmentValidator,
     bookAppointment
   );
@@ -62,15 +72,15 @@ router
 router
   .route("/")
   .get(
-    AuthServices.protectForUser,
-    AuthServices.allowedTo("user"),
+    AuthServices.protectForParent,
+    AuthServices.allowedTo("parent"),
     getPatientBookings
   );
 
 router
   .route("/getapp")
   .get(getAvailableAppointmentsValidator, getAvailableAppointments);
-router.route("/getall").get(getAllBookings);
+router.route("/getall").get(getAllAppointment);
 
 router
   .route("/confirm")
@@ -84,8 +94,8 @@ router
 router
   .route("/cancel")
   .get(
-    AuthServices.protectForUser,
-    AuthServices.allowedTo("user"),
+    AuthServices.protectForParent,
+    AuthServices.allowedTo("parent"),
     cancelAppointmentValidator,
     cancelAppointment
   );

@@ -23,6 +23,10 @@ exports.updateAppointmentValidator = [
   check("time").notEmpty().withMessage("Appointment Time is Required.."),
   validatorMiddlware,
 ];
+exports.deleteAppointmentValidator = [
+  check("appointmentId").isMongoId().withMessage("Invalid Id Format.."),
+  validatorMiddlware,
+];
 
 exports.getAvailableAppointmentsValidator = [
   check("doctorId")

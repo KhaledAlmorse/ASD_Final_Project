@@ -5,6 +5,7 @@ const Doctor = require("../models/doctorModel");
 const Appointment = require("../models/appointmentModel");
 const User = require("../models/userModel");
 const sendEmail = require("../utils/sendEmail");
+const Parent = require("../models/parentModel");
 
 //** 1- Doctor Creates Available Time Slots
 //* protected as doctor
@@ -57,7 +58,14 @@ exports.getDoctorAppointments = asyncHandler(async (req, res, next) => {
 //** 3- update Appointment For Doctor
 exports.updateAppointment = asyncHandler(async (req, res, next) => {
   const { appointmentId, date, time } = req.body;
+
   const appointment = await Appointment.findById(appointmentId);
+
+  if (!appointment) {
+    return next(
+      new ApiError(`No appointment found for ID: ${appointmentId}`, 404)
+    );
+  }
 
   const doctor = await Doctor.findById(appointment.doctorId);
 
@@ -70,12 +78,6 @@ exports.updateAppointment = asyncHandler(async (req, res, next) => {
     );
   }
 
-  if (!appointment) {
-    return next(
-      new ApiError(`No appointment found for ID: ${appointmentId}`, 404)
-    );
-  }
-
   if (appointment.doctorId.toString() !== req.doctor._id.toString()) {
     return next(new ApiError("Unauthorized doctor", 403));
   }
@@ -85,6 +87,34 @@ exports.updateAppointment = asyncHandler(async (req, res, next) => {
   await appointment.save();
 
   res.status(200).json({ message: "Appointment updated", appointment });
+});
+
+exports.deleteAppointment = asyncHandler(async (req, res, next) => {
+  const { appointmentId } = req.body;
+
+  const appointment = await Appointment.findByIdAndDelete(appointmentId);
+  if (!appointment) {
+    return next(
+      new ApiError(`No appointment found for ID: ${appointmentId}`, 404)
+    );
+  }
+
+  const doctor = await Doctor.findById(appointment.doctorId);
+
+  if (!doctor) {
+    return next(
+      new ApiError(
+        `The Doctor Belong To This Appointment No longer Exist Id: ${appointment.doctorId}`,
+        404
+      )
+    );
+  }
+
+  if (appointment.doctorId.toString() !== req.doctor._id.toString()) {
+    return next(new ApiError("Unauthorized doctor", 403));
+  }
+
+  res.status(200).json({ message: "Appointment deleted" });
 });
 
 //** 4- Get Available Appointments
@@ -120,7 +150,7 @@ exports.getAvailableAppointments = asyncHandler(async (req, res, next) => {
 
 exports.bookAppointment = asyncHandler(async (req, res, next) => {
   const { doctorId, date, time } = req.body;
-  const userId = req.user._id;
+  const parentId = req.parent._id;
 
   const doctor = await Doctor.findById(doctorId);
   if (!doctor) {
@@ -146,7 +176,7 @@ exports.bookAppointment = asyncHandler(async (req, res, next) => {
   }
   //* Book the appointment by updating status to "booked"
   appointment.status = "booked";
-  appointment.userId = userId;
+  appointment.parentId = parentId;
   await appointment.save();
 
   res
@@ -157,12 +187,12 @@ exports.bookAppointment = asyncHandler(async (req, res, next) => {
 //* 6- Get Patient's Booked Appointments
 //* protected as user
 exports.getPatientBookings = asyncHandler(async (req, res, next) => {
-  const userId = req.user._id;
+  const parentId = req.parent._id;
 
-  const appointment = await Appointment.find({ userId });
+  const appointment = await Appointment.find({ parentId });
   if (!appointment) {
     return next(
-      new ApiError(`There is no any appointment to this user ${userId}`, 404)
+      new ApiError(`There is no any appointment to this user ${parentId}`, 404)
     );
   }
 
@@ -170,7 +200,7 @@ exports.getPatientBookings = asyncHandler(async (req, res, next) => {
 });
 
 //* 7- Get All Oppointement
-exports.getAllBookings = asyncHandler(async (req, res, next) => {
+exports.getAllAppointment = asyncHandler(async (req, res, next) => {
   const appointment = await Appointment.find();
 
   res.status(200).json({ appointment });
@@ -188,15 +218,15 @@ exports.cancelAppointment = asyncHandler(async (req, res, next) => {
     );
   }
 
-  const user = await User.findById(appointment.userId);
-  if (!user) {
-    return next(new ApiError(`User not found for this appointment`, 404));
+  const parent = await Parent.findById(appointment.parentId);
+  if (!parent) {
+    return next(new ApiError(`Parent not found for this appointment`, 404));
   }
 
-  if (appointment.userId.toString() !== req.user._id.toString()) {
+  if (appointment.parentId.toString() !== req.parent._id.toString()) {
     return next(
       new ApiError(
-        `You not allowed to access this route -Unauthorized user- `,
+        `You not allowed to access this route -Unauthorized Parent- `,
         404
       )
     );
@@ -206,6 +236,7 @@ exports.cancelAppointment = asyncHandler(async (req, res, next) => {
 
   const doctor = await Doctor.findById(appointment.doctorId);
   const user_doctor = await User.findById(doctor.user);
+  const user_parent = await User.findById(parent.user);
 
   //* Send confirmation email
   let message = `We have received your request to cancel your appointment with Dr. ${user_doctor.userName} on ${appointment.date} at ${appointment.time} Your appointment has been successfully canceled.
@@ -213,7 +244,7 @@ exports.cancelAppointment = asyncHandler(async (req, res, next) => {
 
   try {
     await sendEmail({
-      email: user.email,
+      email: user_parent.email,
       subject: "Appointment Cancelled",
       message,
     });
@@ -237,16 +268,16 @@ exports.confirmAppointment = asyncHandler(async (req, res, next) => {
     );
   }
 
-  const user = await User.findById(appointment.userId);
-  if (!user) {
-    return next(new ApiError(`User not found for this appointment`, 404));
+  const parent = await Parent.findById(appointment.parentId);
+  if (!parent) {
+    return next(new ApiError(`Parent not found for this appointment`, 404));
   }
 
-  if (appointment.doctorId.toString() !== req.doctor._id.toString()) {
+  if (appointment.parentId.toString() !== req.parent._id.toString()) {
     return next(
       new ApiError(
-        `You are not allowed to access this route - Unauthorized doctor - `,
-        403
+        `You not allowed to access this route -Unauthorized Parent- `,
+        404
       )
     );
   }
@@ -256,13 +287,14 @@ exports.confirmAppointment = asyncHandler(async (req, res, next) => {
 
   const doctor = await Doctor.findById(appointment.doctorId);
   const user_doctor = await User.findById(doctor.user);
+  const user_parent = await User.findById(parent.user);
 
   //* Send confirmation email
   let message = `We’re pleased to inform you that your appointment with Dr. ${user_doctor.userName} on ${appointment.date} at ${appointment.time} has been confirmed.`;
 
   try {
     await sendEmail({
-      email: user.email,
+      email: user_parent.email,
       subject: "Appointment Confirmation",
       message,
     });

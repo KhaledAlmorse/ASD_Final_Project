@@ -8,9 +8,9 @@ const appointmentSchema = new mongoose.Schema(
       required: [true, "appointment must belong to doctor"],
     },
 
-    userId: {
+    parentId: {
       type: mongoose.Schema.ObjectId,
-      ref: "User",
+      ref: "Parent",
       //   required: [true, "appointment must belong to User"],
     },
     date: { type: String, required: true }, // "YYYY-MM-DD"

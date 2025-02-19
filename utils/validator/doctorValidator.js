@@ -20,9 +20,7 @@ exports.createDoctortValidator = [
 
   check("Session_price")
     .notEmpty()
-    .withMessage("Doctor Session Price Required..")
-    .isNumeric(),
-
+    .withMessage("Doctor Session Price Required.."),
   validatorMiddlware,
 ];
 

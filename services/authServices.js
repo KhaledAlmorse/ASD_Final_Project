@@ -281,6 +281,7 @@ exports.singupForDoctor = asyncHandler(async (req, res, next) => {
     qualifications: req.body.qualifications,
     medicalLicense: req.body.medicalLicense,
     address: req.body.address,
+    Session_price: req.body.Session_price,
   });
 
   const token = createToken(doctor._id);
