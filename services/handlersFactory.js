@@ -24,6 +24,7 @@ exports.updateOne = (Model) =>
         new ApiError(`There is no document for this id: ${req.params.id}`)
       );
     }
+    document.save();
     res.status(200).json({ status: "Success", data: document });
   });
 
@@ -33,13 +34,17 @@ exports.createOne = (Model) =>
     res.status(201).json({ status: "Success", data: document });
   });
 
-exports.getOne = (Model) =>
+exports.getOne = (Model, populationOpts) =>
   asyncHandler(async (req, res, next) => {
-    const document = await Model.findById(req.params.id);
+    //* Build query
+    let query = Model.findById(req.params.id);
+    if (populationOpts) {
+      query.populate(populationOpts);
+    }
+    //* Execute query
+    const document = await query;
     if (!document) {
-      return next(
-        new ApiError(`There is no document for this id: ${req.params.id}`)
-      );
+      return next(new ApiError(`No document for this id: ${req.params.id}`));
     }
 
     res.status(200).json({ status: "Success", data: document });
@@ -47,9 +52,13 @@ exports.getOne = (Model) =>
 
 exports.getAll = (Model) =>
   asyncHandler(async (req, res, next) => {
+    let filter = {};
+    if (req.filterObj) {
+      filter = req.filterObj;
+    }
     //* Bulid Query
     const documentCounts = await Model.countDocuments();
-    const apiFeatures = new ApiFeatures(Model.find(), req.query)
+    const apiFeatures = new ApiFeatures(Model.find(filter), req.query)
       .paginate(documentCounts)
       .filter()
       .sort()

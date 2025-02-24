@@ -14,6 +14,8 @@ const {
   uploadDoctorMedicalLicense,
 } = require("../services/doctorServices");
 
+const reviewRoute = require("./reviewRoutes");
+
 const {
   createDoctortValidator,
   getDoctorValidaotr,
@@ -25,6 +27,9 @@ const {
 const AuthServices = require("../services/authServices");
 
 const router = express();
+
+//* Nested Route
+router.use("/:doctorId/reviews", reviewRoute);
 
 //*Protect doctor route
 router
@@ -70,7 +75,7 @@ router
 
 //*------------------------
 
-router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
+// router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
 //*admin
 router
   .route("/")

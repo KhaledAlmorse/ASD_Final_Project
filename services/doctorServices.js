@@ -55,7 +55,7 @@ exports.getAllDoctors = factory.getAll(Doctor);
  * @router Get /api/v1/doctors/:id
  * @access private/doctor
  */
-exports.getSpecificDoctor = factory.getOne(Doctor);
+exports.getSpecificDoctor = factory.getOne(Doctor, "reviews");
 
 /**
  * Update Doctor Data

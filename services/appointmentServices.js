@@ -89,6 +89,7 @@ exports.updateAppointment = asyncHandler(async (req, res, next) => {
   res.status(200).json({ message: "Appointment updated", appointment });
 });
 
+//** 4- delete Appointment For Doctor
 exports.deleteAppointment = asyncHandler(async (req, res, next) => {
   const { appointmentId } = req.body;
 
@@ -117,7 +118,7 @@ exports.deleteAppointment = asyncHandler(async (req, res, next) => {
   res.status(200).json({ message: "Appointment deleted" });
 });
 
-//** 4- Get Available Appointments
+//** 5- Get Available Appointments
 exports.getAvailableAppointments = asyncHandler(async (req, res, next) => {
   const { doctorId } = req.body;
 
@@ -145,9 +146,8 @@ exports.getAvailableAppointments = asyncHandler(async (req, res, next) => {
   });
 });
 
-//** 5- User Books an Appointment
-//* protected as user
-
+//** 6- User Books an Appointment
+//* protected as parent
 exports.bookAppointment = asyncHandler(async (req, res, next) => {
   const { doctorId, date, time } = req.body;
   const parentId = req.parent._id;
@@ -184,8 +184,8 @@ exports.bookAppointment = asyncHandler(async (req, res, next) => {
     .json({ message: "Appointment booked successfully", appointment });
 });
 
-//* 6- Get Patient's Booked Appointments
-//* protected as user
+//* 7- Get Patient's Booked Appointments
+//* protected as parent
 exports.getPatientBookings = asyncHandler(async (req, res, next) => {
   const parentId = req.parent._id;
 
@@ -199,16 +199,14 @@ exports.getPatientBookings = asyncHandler(async (req, res, next) => {
   res.status(200).json({ appointment });
 });
 
-//* 7- Get All Oppointement
+//* 8- Get All Oppointement for Admin
 exports.getAllAppointment = asyncHandler(async (req, res, next) => {
   const appointment = await Appointment.find();
-
   res.status(200).json({ appointment });
 });
 
-//** 8- Cancel Appointment
-//* protected as user
-
+//** 9- Cancel Appointment
+//* protected as parent
 exports.cancelAppointment = asyncHandler(async (req, res, next) => {
   const { appointmentId } = req.body;
   const appointment = await Appointment.findById(appointmentId);
@@ -257,7 +255,7 @@ exports.cancelAppointment = asyncHandler(async (req, res, next) => {
     .json({ message: "Appointment cancelled successfully", appointment });
 });
 
-//** 9- Confirm Appointment
+//** 10- Confirm Appointment
 //* protected as doctor
 exports.confirmAppointment = asyncHandler(async (req, res, next) => {
   const { appointmentId } = req.body;

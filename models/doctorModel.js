@@ -34,9 +34,27 @@ const doctorSchema = new mongoose.Schema(
 
     //**
     availableDays: [{ type: String }], // e.g., ["Monday", "Wednesday", "Friday"]
+
+    //* Review
+    ratingsAverage: {
+      type: Number,
+      min: [true, "Min Rating Value is 1.0"],
+      max: [true, "Max Rating Value is 5.0"],
+    },
+
+    ratingQuantity: {
+      type: Number,
+      default: 0,
+    },
   },
-  { timestamps: true }
+  { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
+
+doctorSchema.virtual("reviews", {
+  ref: "Review",
+  foreignField: "doctor",
+  localField: "_id",
+});
 
 doctorSchema.pre(/^find/, function (next) {
   this.populate({
