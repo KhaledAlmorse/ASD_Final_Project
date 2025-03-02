@@ -6,8 +6,6 @@ const asyncHandler = require("express-async-handler");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
-const AWS = require("aws-sdk");
-const s3 = new AWS.S3();
 
 const User = require("../models/userModel");
 const Parent = require("../models/parentModel");
@@ -293,18 +291,15 @@ exports.uploadDoctorMedicalLicense = upload.single("medicalLicense");
 exports.saveDoctorLicense = asyncHandler(async (req, res, next) => {
   if (req.file) {
     const filename = `DoctorLicense-${Date.now()}.pdf`;
+    const filePath = path.join(__dirname, `../uploads/Doctors/${filename}`);
 
-    const params = {
-      Bucket: "your-s3-bucket-name",
-      Key: `Doctors/${filename}`,
-      Body: req.file.buffer,
-      ContentType: "application/pdf",
-      ACL: "public-read", // Adjust permissions as needed
-    };
+    // Ensure the directory exists before saving the file
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
 
-    const uploadResult = await s3.upload(params).promise();
+    // Save the file as a PDF
+    fs.writeFileSync(filePath, req.file.buffer);
 
-    req.body.medicalLicense = uploadResult.Location; // Save URL in database
+    req.body.medicalLicense = filename;
   }
   next();
 });
