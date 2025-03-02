@@ -42,6 +42,12 @@ app.use("/api/v1/doctors", doctorRoute);
 app.use("/api/v1/appointment", appointmentRoute);
 app.use("/api/v1/reviews", reviewRoute);
 
+//Mount Routes
+mountRoutes(app);
+app.get("/", (req, res) => {
+  res.send("<h1>صلي علي النبي كدا</h1>");
+});
+
 app.all("*", (req, res, next) => {
   next(new ApiError(`can't find this route: ${req.originalUrl}`, 400));
 });
