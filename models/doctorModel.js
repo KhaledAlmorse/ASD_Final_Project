@@ -59,7 +59,7 @@ doctorSchema.virtual("reviews", {
 doctorSchema.pre(/^find/, function (next) {
   this.populate({
     path: "user",
-    select: "userName email",
+    select: "userName email role",
   });
   next();
 });
