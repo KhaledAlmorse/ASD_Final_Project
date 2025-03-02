@@ -43,7 +43,6 @@ app.use("/api/v1/appointment", appointmentRoute);
 app.use("/api/v1/reviews", reviewRoute);
 
 //Mount Routes
-mountRoutes(app);
 app.get("/", (req, res) => {
   res.send("<h1>صلي علي النبي كدا</h1>");
 });
