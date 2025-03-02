@@ -12,6 +12,8 @@ const {
   loginForParent,
   singupForDoctor,
   loginForDoctor,
+  saveDoctorLicense,
+  uploadDoctorMedicalLicense,
 } = require("../services/authServices");
 
 const {
@@ -39,7 +41,13 @@ router.route("/loginForParent").post(loginForParent);
 //*  Doctor *******
 router
   .route("/singupForDoctor")
-  .post(protectForUser, singupForDoctorValidator, singupForDoctor);
+  .post(
+    protectForUser,
+    uploadDoctorMedicalLicense,
+    saveDoctorLicense,
+    singupForDoctorValidator,
+    singupForDoctor
+  );
 router.route("/loginForDoctor").post(loginForDoctor);
 
 module.exports = router;

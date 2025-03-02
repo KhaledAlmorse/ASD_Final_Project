@@ -74,9 +74,9 @@ router
   );
 
 //*------------------------
-
-// router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
 //*admin
+router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
+
 router
   .route("/")
   .post(uploadDoctorMedicalLicense, createDoctortValidator, createDoctor)

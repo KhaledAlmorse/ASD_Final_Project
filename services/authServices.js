@@ -1,8 +1,12 @@
 const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
 
 const asyncHandler = require("express-async-handler");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const multer = require("multer");
+const { v4: uuidv4 } = require("uuid");
 
 const User = require("../models/userModel");
 const Parent = require("../models/parentModel");
@@ -269,6 +273,38 @@ exports.protectForParent = asyncHandler(async (req, res, next) => {
 });
 
 //******* Authentication For Doctor */
+
+//*2- memoryStorage engine
+const multerStorage = multer.memoryStorage();
+
+const multerFilter = function (req, file, cb) {
+  if (file.mimetype === "application/pdf") {
+    cb(null, true);
+  } else {
+    cb(new ApiError(`Only PDF files are allowed`, 400), false);
+  }
+};
+
+const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
+
+exports.uploadDoctorMedicalLicense = upload.single("medicalLicense");
+
+exports.saveDoctorLicense = asyncHandler(async (req, res, next) => {
+  if (req.file) {
+    const filename = `DoctorLicense-${Date.now()}.pdf`;
+    const filePath = path.join(__dirname, `../uploads/Doctors/${filename}`);
+
+    // Ensure the directory exists before saving the file
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+
+    // Save the file as a PDF
+    fs.writeFileSync(filePath, req.file.buffer);
+
+    req.body.medicalLicense = filename;
+  }
+  next();
+});
+
 /**
  * Singup For Doctor
  * @router Post /api/v1/auth/singupForDoctor

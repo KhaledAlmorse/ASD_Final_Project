@@ -95,7 +95,7 @@ router
   .route("/cancel")
   .get(
     AuthServices.protectForParent,
-    AuthServices.allowedTo("parent"),
+    AuthServices.allowedToForParent("parent"),
     cancelAppointmentValidator,
     cancelAppointment
   );

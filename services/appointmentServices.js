@@ -50,7 +50,7 @@ exports.getDoctorAppointments = asyncHandler(async (req, res, next) => {
   const appointment = await Appointment.find({
     doctorId,
     status: "booked",
-  }).populate({ path: "userId", select: "userName email" });
+  }).populate({ path: "parentId", select: "childName" });
 
   res.status(200).json({ message: "Doctor's Appointments", appointment });
 });
@@ -237,12 +237,12 @@ exports.cancelAppointment = asyncHandler(async (req, res, next) => {
   const user_parent = await User.findById(parent.user);
 
   //* Send confirmation email
-  let message = `We have received your request to cancel your appointment with Dr. ${user_doctor.userName} on ${appointment.date} at ${appointment.time} Your appointment has been successfully canceled.
+  let message = `We have received your request to cancel your appointment with Parent. ${user_parent.userName} on ${appointment.date} at ${appointment.time} Your appointment has been successfully canceled.
 	.`;
 
   try {
     await sendEmail({
-      email: user_parent.email,
+      email: user_doctor.email,
       subject: "Appointment Cancelled",
       message,
     });
@@ -271,10 +271,15 @@ exports.confirmAppointment = asyncHandler(async (req, res, next) => {
     return next(new ApiError(`Parent not found for this appointment`, 404));
   }
 
-  if (appointment.parentId.toString() !== req.parent._id.toString()) {
+  const doctor = await Doctor.findById(appointment.doctorId);
+  if (!doctor) {
+    return next(new ApiError(`Doctor not found for this appointment`, 404));
+  }
+
+  if (appointment.doctorId.toString() !== req.doctor._id.toString()) {
     return next(
       new ApiError(
-        `You not allowed to access this route -Unauthorized Parent- `,
+        `You not allowed to access this route -Unauthorized Doctor- `,
         404
       )
     );
@@ -283,7 +288,7 @@ exports.confirmAppointment = asyncHandler(async (req, res, next) => {
   appointment.status = "confirmed";
   await appointment.save();
 
-  const doctor = await Doctor.findById(appointment.doctorId);
+  // const doctor = await Doctor.findById(appointment.doctorId);
   const user_doctor = await User.findById(doctor.user);
   const user_parent = await User.findById(parent.user);
 
