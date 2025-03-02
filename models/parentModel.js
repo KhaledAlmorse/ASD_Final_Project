@@ -40,7 +40,7 @@ const parentSchema = new mongoose.Schema(
 parentSchema.pre(/^find/, function (next) {
   this.populate({
     path: "user",
-    select: "userName email",
+    select: "userName email role",
   });
   next();
 });
