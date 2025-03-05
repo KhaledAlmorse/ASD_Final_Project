@@ -46,6 +46,7 @@ const doctorSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    image: String,
   },
   { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
@@ -64,20 +65,20 @@ doctorSchema.pre(/^find/, function (next) {
   next();
 });
 
-const setMedicalURL = (doc) => {
-  if (doc.medicalLicense) {
-    const medicalURL = `${process.env.BASE_URL}/doctors/${doc.medicalLicense}`;
-    doc.medicalLicense = medicalURL;
-  }
-};
+// const setMedicalURL = (doc) => {
+//   if (doc.medicalLicense) {
+//     const medicalURL = `${process.env.BASE_URL}/doctors/${doc.medicalLicense}`;
+//     doc.medicalLicense = medicalURL;
+//   }
+// };
 
-//* findOne, findAll,and update
-doctorSchema.post("init", (doc) => {
-  setMedicalURL(doc);
-});
-//*create
-doctorSchema.post("save", (doc) => {
-  setMedicalURL(doc);
-});
+// //* findOne, findAll,and update
+// doctorSchema.post("init", (doc) => {
+//   setMedicalURL(doc);
+// });
+// //*create
+// doctorSchema.post("save", (doc) => {
+//   setMedicalURL(doc);
+// });
 
 module.exports = mongoose.model("Doctor", doctorSchema);

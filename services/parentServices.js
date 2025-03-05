@@ -1,11 +1,44 @@
 const asyncHandler = require("express-async-handler");
 const bcrypt = require("bcryptjs");
+const multer = require("multer");
 
 const ApiError = require("../utils/apiError");
 const Parent = require("../models/parentModel");
 const User = require("../models/userModel");
 const createToken = require("../utils/createToken");
 const factory = require("./handlersFactory");
+const { cloudinaryConfig } = require("../utils/cloudinary");
+
+//*1- DiskStorage engine
+const multerStorageForImage = multer.diskStorage({});
+
+const multerFilterForImage = function (req, file, cb) {
+  if (file.mimetype.startsWith("image")) {
+    cb(null, true);
+  } else {
+    cb(new ApiError(`Only Image Allowed`, 400), false);
+  }
+};
+
+const upload = multer({
+  storage: multerStorageForImage,
+  fileFilter: multerFilterForImage,
+});
+
+exports.uploadUserImage = upload.single("image");
+
+exports.uploadToCaloud = asyncHandler(async (req, res, next) => {
+  if (req.file) {
+    const data = await cloudinaryConfig().uploader.upload(req.file.path, {
+      folder: "Cloud/Remote",
+      resource_type: "image",
+      use_filename: true,
+    });
+
+    req.body.image = data.secure_url;
+  }
+  next();
+});
 
 /**
  * Create Parent

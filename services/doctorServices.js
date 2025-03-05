@@ -1,7 +1,7 @@
 const asyncHandler = require("express-async-handler");
 const bcrypt = require("bcryptjs");
 const multer = require("multer");
-const { v4: uuidv4 } = require("uuid");
+const { cloudinaryConfig } = require("../utils/cloudinary");
 
 const ApiError = require("../utils/apiError");
 const Doctor = require("../models/doctorModel");
@@ -9,30 +9,68 @@ const User = require("../models/userModel");
 const createToken = require("../utils/createToken");
 const factory = require("./handlersFactory");
 
-//*DiskStorage engine
-const multerStorage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, "uploads/Doctors");
-  },
-  filename: function (req, file, cb) {
-    const ext = file.mimetype.split("/")[1];
-    const filename = `Doctor-${uuidv4()}-${Date.now()}.${ext}`;
-    cb(null, filename);
-    //*save medicalLicense into DB
-    req.body.medicalLicense = filename;
-  },
-});
+//* For Image
 
-const multerFilter = function (req, file, cb) {
-  if (file.mimetype.split("/")[1] == "pdf") {
+//*1- DiskStorage engine
+const multerStorageForImage = multer.diskStorage({});
+
+const multerFilterForImage = function (req, file, cb) {
+  if (file.mimetype.startsWith("image")) {
     cb(null, true);
   } else {
-    cb(new ApiError(`Only Pdf Allowed`, 400), false);
+    cb(new ApiError(`Only Image Allowed`, 400), false);
   }
 };
 
-const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
-exports.uploadDoctorMedicalLicense = upload.single("medicalLicense");
+const upload = multer({
+  storage: multerStorageForImage,
+  fileFilter: multerFilterForImage,
+});
+
+exports.uploadUserImage = upload.single("image");
+
+exports.uploadToCaloud = asyncHandler(async (req, res, next) => {
+  if (req.file) {
+    const data = await cloudinaryConfig().uploader.upload(req.file.path, {
+      folder: "Cloud/Remote",
+      resource_type: "image",
+      use_filename: true,
+    });
+
+    req.body.image = data.secure_url;
+  }
+  next();
+});
+
+//* For Pdf
+const multerStorageForPdf = multer.diskStorage({});
+const multerFilterForPdf = function (req, file, cb) {
+  if (file.mimetype === "application/pdf") {
+    cb(null, true);
+  } else {
+    cb(new ApiError(`Only PDF files are allowed`, 400), false);
+  }
+};
+
+const uploadPdf = multer({
+  storage: multerStorageForPdf,
+  fileFilter: multerFilterForPdf,
+});
+
+exports.uploadDoctorMedicalLicense = uploadPdf.single("medicalLicense");
+
+exports.pdfName = asyncHandler(async (req, res, next) => {
+  if (req.file) {
+    const data = await cloudinaryConfig().uploader.upload(req.file.path, {
+      folder: "Cloud/Remote",
+      resource_type: "raw",
+      use_filename: true,
+    });
+
+    req.body.medicalLicense = data.secure_url;
+  }
+  next();
+});
 
 /**
  * Create Doctor

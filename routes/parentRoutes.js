@@ -11,6 +11,8 @@ const {
   updateLoggedParentData,
   deleteLoggedParentData,
   activateLoggedParentData,
+  uploadToCaloud,
+  uploadUserImage,
 } = require("../services/parentServices");
 
 const AuthServices = require("../services/authServices");
@@ -67,9 +69,12 @@ router
     activateLoggedParentData
   );
 
-router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
+// router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
 
-router.route("/").post(createParentValidator, createParent).get(getAllParents);
+router
+  .route("/")
+  .post(uploadUserImage, uploadToCaloud, createParentValidator, createParent)
+  .get(getAllParents);
 router
   .route("/:id")
   .get(getParentValidaotr, getSpecificParents)

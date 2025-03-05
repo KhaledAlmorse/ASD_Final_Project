@@ -12,7 +12,7 @@ const {
   loginForParent,
   singupForDoctor,
   loginForDoctor,
-  saveDoctorLicense,
+  pdfName,
   uploadDoctorMedicalLicense,
 } = require("../services/authServices");
 
@@ -44,7 +44,7 @@ router
   .post(
     protectForUser,
     uploadDoctorMedicalLicense,
-    saveDoctorLicense,
+    pdfName,
     singupForDoctorValidator,
     singupForDoctor
   );

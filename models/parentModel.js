@@ -33,6 +33,7 @@ const parentSchema = new mongoose.Schema(
     healthDetails: {
       type: String,
     },
+    image: String,
   },
   { timestamps: true }
 );

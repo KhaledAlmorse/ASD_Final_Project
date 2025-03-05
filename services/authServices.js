@@ -1,11 +1,10 @@
 const crypto = require("crypto");
-const fs = require("fs");
-const path = require("path");
 
 const asyncHandler = require("express-async-handler");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
+const { cloudinaryConfig } = require("../utils/cloudinary");
 
 const User = require("../models/userModel");
 const Parent = require("../models/parentModel");
@@ -34,7 +33,7 @@ exports.singupForUser = asyncHandler(async (req, res, next) => {
   });
 
   //* Generate reset random 6 digit and save it in
-  const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
+  const resetCode = Math.floor(1000 + Math.random() * 9000).toString();
   const hashResetCode = crypto
     .createHash("sha256")
     .update(resetCode)
@@ -189,6 +188,10 @@ exports.singupForParent = asyncHandler(async (req, res, next) => {
     healthDetails: req.body.healthDetails,
   });
 
+  const currentUser = await User.findById(req.user._id);
+  currentUser.role = "parent";
+  await currentUser.save();
+
   const token = createToken(parent._id);
   res.status(200).json({ status: "Success", data: parent, token });
 });
@@ -274,9 +277,9 @@ exports.protectForParent = asyncHandler(async (req, res, next) => {
 //******* Authentication For Doctor */
 
 //*2- memoryStorage engine
-const multerStorage = multer.memoryStorage();
-
-const multerFilter = function (req, file, cb) {
+//* For Pdf
+const multerStorageForPdf = multer.diskStorage({});
+const multerFilterForPdf = function (req, file, cb) {
   if (file.mimetype === "application/pdf") {
     cb(null, true);
   } else {
@@ -284,22 +287,22 @@ const multerFilter = function (req, file, cb) {
   }
 };
 
-const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
+const uploadPdf = multer({
+  storage: multerStorageForPdf,
+  fileFilter: multerFilterForPdf,
+});
 
-exports.uploadDoctorMedicalLicense = upload.single("medicalLicense");
+exports.uploadDoctorMedicalLicense = uploadPdf.single("medicalLicense");
 
-exports.saveDoctorLicense = asyncHandler(async (req, res, next) => {
+exports.pdfName = asyncHandler(async (req, res, next) => {
   if (req.file) {
-    const filename = `DoctorLicense-${Date.now()}.pdf`;
-    const filePath = path.join(__dirname, `../uploads/Doctors/${filename}`);
+    const data = await cloudinaryConfig().uploader.upload(req.file.path, {
+      folder: "Cloud/Remote",
+      resource_type: "raw",
+      use_filename: true,
+    });
 
-    // Ensure the directory exists before saving the file
-    fs.mkdirSync(path.dirname(filePath), { recursive: true });
-
-    // Save the file as a PDF
-    fs.writeFileSync(filePath, req.file.buffer);
-
-    req.body.medicalLicense = filename;
+    req.body.medicalLicense = data.secure_url;
   }
   next();
 });
@@ -318,6 +321,10 @@ exports.singupForDoctor = asyncHandler(async (req, res, next) => {
     address: req.body.address,
     Session_price: req.body.Session_price,
   });
+
+  const currentUser = await User.findById(req.user._id);
+  currentUser.role = "doctor";
+  await currentUser.save();
 
   const token = createToken(doctor._id);
   res.status(201).json({ data: doctor, token });
@@ -442,7 +449,7 @@ exports.forgotPassword = asyncHandler(async (req, res, next) => {
     );
   }
   //*2-if user exist, Generate reset random 6 digit and save it in
-  const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
+  const resetCode = Math.floor(1000 + Math.random() * 9000).toString();
   const hashResetCode = crypto
     .createHash("sha256")
     .update(resetCode)

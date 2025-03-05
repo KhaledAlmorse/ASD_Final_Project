@@ -12,6 +12,9 @@ const {
   deleteLoggedDoctorData,
   activateLoggedDoctorData,
   uploadDoctorMedicalLicense,
+  pdfName,
+  uploadToCaloud,
+  uploadUserImage,
 } = require("../services/doctorServices");
 
 const reviewRoute = require("./reviewRoutes");
@@ -75,11 +78,18 @@ router
 
 //*------------------------
 //*admin
-router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
+// router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
 
 router
   .route("/")
-  .post(uploadDoctorMedicalLicense, createDoctortValidator, createDoctor)
+  .post(
+    uploadDoctorMedicalLicense,
+    pdfName,
+    // uploadUserImage,
+    // uploadToCaloud,
+    createDoctortValidator,
+    createDoctor
+  )
   .get(getAllDoctors);
 router
   .route("/:id")
