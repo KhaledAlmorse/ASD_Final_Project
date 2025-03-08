@@ -216,8 +216,8 @@ exports.loginForParent = asyncHandler(async (req, res, next) => {
   if (!parent) {
     return next(new ApiError(`Parent not found for this user.`, 404));
   }
-  currentUser.role = "parent";
-  await currentUser.save();
+  // currentUser.role = "parent";
+  // await currentUser.save();
 
   //4-create token and send the data and token to user as resposne
   const token = createToken(parent._id);
@@ -349,8 +349,8 @@ exports.loginForDoctor = asyncHandler(async (req, res, next) => {
   if (!doctor) {
     return next(new ApiError(`Doctor not found for this user.`, 404));
   }
-  currentUser.role = "doctor";
-  await currentUser.save();
+  // currentUser.role = "doctor";
+  // await currentUser.save();
 
   const token = createToken(doctor._id);
 

@@ -6,12 +6,13 @@ const dotenv = require("dotenv");
 dotenv.config({ path: "config.env" });
 
 const morgan = require("morgan");
+const cors = require("cors");
 
 const ApiError = require("./utils/apiError");
 const globalError = require("./middlware/errMiddlware");
 const dbConnection = require("./config/database");
 
-//*import our routes
+//* import our routes
 const userRoute = require("./routes/userRoutes");
 const parentRoute = require("./routes/parentRoutes");
 const authRoute = require("./routes/authRoutes");
@@ -24,6 +25,10 @@ dbConnection();
 
 //*Express app
 const app = express();
+
+//enable other domain to access your application
+app.use(cors());
+app.options("*", cors());
 
 //* Middlwares
 app.use(express.json());
