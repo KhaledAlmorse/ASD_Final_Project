@@ -21,6 +21,7 @@ exports.updateAppointmentValidator = [
   check("appointmentId").isMongoId().withMessage("Invalid Id Format.."),
   check("date").notEmpty().withMessage("Appointment Date is Required.."),
   check("time").notEmpty().withMessage("Appointment Time is Required.."),
+  check("day").notEmpty().withMessage("Appointment Day is Required.."),
   validatorMiddlware,
 ];
 exports.deleteAppointmentValidator = [
@@ -40,6 +41,7 @@ exports.getAvailableAppointmentsValidator = [
 exports.bookAppointmentValidator = [
   check("doctorId").isMongoId().withMessage("Invalid Id Format.."),
   check("date").notEmpty().withMessage("Appointment Date is Required.."),
+  check("day").notEmpty().withMessage("Appointment Day is Required.."),
   check("time").notEmpty().withMessage("Appointment Time is Required.."),
   validatorMiddlware,
 ];

@@ -22,10 +22,29 @@ exports.createAppointment = asyncHandler(async (req, res, next) => {
     );
   }
 
+  // Check for existing appointments
+  for (const slot of availableSlots) {
+    const existingAppointment = await Appointment.findOne({
+      doctorId,
+      date: slot.date,
+      time: slot.time,
+    });
+
+    if (existingAppointment) {
+      return next(
+        new ApiError(
+          `Appointment already exists for ${slot.date} at ${slot.time}`,
+          400
+        )
+      );
+    }
+  }
+
   const appointments = availableSlots.map((slot) => ({
     doctorId,
     date: slot.date,
     time: slot.time,
+    day: slot.day,
     status: "available",
   }));
 
@@ -50,14 +69,14 @@ exports.getDoctorAppointments = asyncHandler(async (req, res, next) => {
   const appointment = await Appointment.find({
     doctorId,
     status: "booked",
-  }).populate({ path: "parentId", select: "childName" });
+  });
 
   res.status(200).json({ message: "Doctor's Appointments", appointment });
 });
 
 //** 3- update Appointment For Doctor
 exports.updateAppointment = asyncHandler(async (req, res, next) => {
-  const { appointmentId, date, time } = req.body;
+  const { appointmentId, date, day, time } = req.body;
 
   const appointment = await Appointment.findById(appointmentId);
 
@@ -84,6 +103,7 @@ exports.updateAppointment = asyncHandler(async (req, res, next) => {
 
   appointment.date = date || appointment.date;
   appointment.time = time || appointment.time;
+  appointment.day = time || appointment.day;
   await appointment.save();
 
   res.status(200).json({ message: "Appointment updated", appointment });
@@ -149,7 +169,7 @@ exports.getAvailableAppointments = asyncHandler(async (req, res, next) => {
 //** 6- User Books an Appointment
 //* protected as parent
 exports.bookAppointment = asyncHandler(async (req, res, next) => {
-  const { doctorId, date, time } = req.body;
+  const { doctorId, date, day, time } = req.body;
   const parentId = req.parent._id;
 
   const doctor = await Doctor.findById(doctorId);
@@ -162,6 +182,7 @@ exports.bookAppointment = asyncHandler(async (req, res, next) => {
   const appointment = await Appointment.findOne({
     doctorId,
     date,
+    day,
     time,
     status: "available",
   });
