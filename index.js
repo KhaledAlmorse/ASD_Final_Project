@@ -26,7 +26,6 @@ dbConnection();
 //*Express app
 const app = express();
 
-//vercel
 //enable other domain to access your application
 app.use(cors());
 app.options("*", cors());
