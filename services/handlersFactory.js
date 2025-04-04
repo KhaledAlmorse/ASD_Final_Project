@@ -7,7 +7,7 @@ exports.deleteOne = (Model) =>
     const document = await Model.findByIdAndDelete(req.params.id);
     if (!document) {
       return next(
-        new ApiError(`There is no doctor for this id: ${req.params.id}`)
+        new ApiError(`There is no document for this id: ${req.params.id}`)
       );
     }
     res.status(200).json({ status: "Deleted..." });
