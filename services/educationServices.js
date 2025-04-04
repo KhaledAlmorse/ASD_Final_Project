@@ -1,11 +1,9 @@
 const asyncHandler = require("express-async-handler");
 const multer = require("multer");
 
-const { v4: uuidv4 } = require("uuid");
-
 const ApiError = require("../utils/apiError");
 const factory = require("./handlersFactory");
-const Article = require("../models/educationModel");
+const Education = require("../models/educationModel");
 const { cloudinaryConfig } = require("../utils/cloudinary");
 
 //*1- DiskStorage engine
@@ -44,32 +42,32 @@ exports.uploadToCaloud = asyncHandler(async (req, res, next) => {
  * @route   POST /api/v1/articles
  * @access  Private (admin/doctor/etc.)
  */
-exports.createArticle = factory.createOne(Article);
+exports.createArticle = factory.createOne(Education);
 
 /**
  * @desc    Get all Articles
  * @route   GET /api/v1/articles
 
  */
-exports.getAllArticles = factory.getAll(Article);
+exports.getAllArticles = factory.getAll(Education);
 
 /**
  * @desc    Get a single Article
  * @route   GET /api/v1/articles/:id
 
  */
-exports.getSpecificArticle = factory.getOne(Article);
+exports.getSpecificArticle = factory.getOne(Education);
 
 /**
  * @desc    Update an Article
  * @route   PUT /api/v1/articles/:id
 
  */
-exports.updateSpecificArticle = factory.updateOne(Article);
+exports.updateSpecificArticle = factory.updateOne(Education);
 
 /**
  * @desc    Delete an Article
  * @route   DELETE /api/v1/articles/:id
 
  */
-exports.deleteSpecificArticle = factory.deleteOne(Article);
+exports.deleteSpecificArticle = factory.deleteOne(Education);
