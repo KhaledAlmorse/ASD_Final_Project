@@ -2,10 +2,10 @@ const mongoose = require("mongoose");
 
 const doctorSchema = new mongoose.Schema(
   {
-    user: {
+    parent: {
       type: mongoose.Schema.ObjectId,
       required: [true, "Docotr Must belong to UserId..."],
-      ref: "User",
+      ref: "Parent",
     },
 
     speciailization: {
@@ -23,10 +23,7 @@ const doctorSchema = new mongoose.Schema(
       type: String,
       required: [true, "Doctor Medical License Required.."],
     },
-    address: {
-      type: String,
-      required: [true, "Doctor Address Required.."],
-    },
+
     Session_price: {
       type: Number,
       required: [true, "Doctor Session Price Required.."],
@@ -46,7 +43,6 @@ const doctorSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
-    image: String,
   },
   { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
@@ -59,26 +55,10 @@ doctorSchema.virtual("reviews", {
 
 doctorSchema.pre(/^find/, function (next) {
   this.populate({
-    path: "user",
+    path: "parent",
     select: "userName email role",
   });
   next();
 });
-
-// const setMedicalURL = (doc) => {
-//   if (doc.medicalLicense) {
-//     const medicalURL = `${process.env.BASE_URL}/doctors/${doc.medicalLicense}`;
-//     doc.medicalLicense = medicalURL;
-//   }
-// };
-
-// //* findOne, findAll,and update
-// doctorSchema.post("init", (doc) => {
-//   setMedicalURL(doc);
-// });
-// //*create
-// doctorSchema.post("save", (doc) => {
-//   setMedicalURL(doc);
-// });
 
 module.exports = mongoose.model("Doctor", doctorSchema);

@@ -20,7 +20,7 @@ const AuthServices = require("../services/authServices");
 const router = express.Router();
 router.use(
   AuthServices.protectForParent,
-  AuthServices.allowedToForParent("parent")
+  AuthServices.allowedToParent("parent")
 );
 
 router

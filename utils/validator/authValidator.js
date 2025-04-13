@@ -1,9 +1,9 @@
 const { check } = require("express-validator");
 
 const validatorMiddlware = require("../../middlware/validatorMiddlware");
-const User = require("../../models/userModel");
+const Parent = require("../../models/parentModel");
 
-exports.singupForUserValidator = [
+exports.singupForParentValidator = [
   check("userName")
     .notEmpty()
     .withMessage("user name required..")
@@ -16,14 +16,15 @@ exports.singupForUserValidator = [
     .isEmail()
     .withMessage("Invalid Email Format")
     .custom(async (val) => {
-      const user = await User.findOne({ email: val });
-      if (user) {
+      const parent = await Parent.findOne({ email: val });
+      if (parent) {
         throw new Error(" Email exist please write another email..");
       }
     }),
 
   check("phone")
-    .optional()
+    .notEmpty()
+    .withMessage("Phone is required..")
     .isMobilePhone(["ar-EG", "ar-SA"])
     .withMessage("Invaild Phone Number Only Egy _ SA Phone Numbers"),
 
@@ -38,34 +39,19 @@ exports.singupForUserValidator = [
       return true;
     }),
 
+  check("age").notEmpty().withMessage("Age is required.."),
+  check("address").notEmpty().withMessage("Address is required.."),
+
   validatorMiddlware,
 ];
 
-exports.loginForUserValidator = [
+exports.loginForParentValidator = [
   check("email")
     .notEmpty()
     .withMessage("Email is required..")
     .isEmail()
     .withMessage("Invalid Email Format"),
   check("password").notEmpty().withMessage("Password is required.."),
-  validatorMiddlware,
-];
-
-exports.singupForParentValidator = [
-  check("childName")
-    .notEmpty()
-    .withMessage("Child Name is Required..")
-    .isLength({ max: 20 })
-    .withMessage("Too long Child name.."),
-
-  check("birthday").notEmpty().withMessage("Child Birthday is Required.."),
-
-  check("gender").notEmpty().withMessage("Child Gender is Required.."),
-
-  check("address").notEmpty().withMessage("Child Address is Required.."),
-
-  check("healthDetails").optional(),
-
   validatorMiddlware,
 ];
 

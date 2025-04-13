@@ -1,3 +1,6 @@
+const asyncHandler = require("express-async-handler");
+const ApiError = require("../utils/apiError");
+
 const Review = require("../models/reviewModel");
 const factory = require("./handlersFactory");
 
@@ -20,8 +23,17 @@ exports.createFilterObj = (req, res, next) => {
  * @access private/Review
  */
 
-exports.createReview = factory.createOne(Review);
+//--updated
+exports.createReview = asyncHandler(async (req, res) => {
+  const review = await Review.create({
+    title: req.body.title,
+    ratings: req.body.ratings,
+    parent: req.parent,
+    doctor: req.body.doctor,
+  });
 
+  res.status(200).json({ data: review });
+});
 /**
  * Get All Review
  * @router Post /api/v1/Reviews

@@ -16,7 +16,7 @@ const educationSchema = new mongoose.Schema({
   },
   creator: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
+    ref: "Parent",
     required: [true, "Article creator is required"],
   },
   createdAt: {

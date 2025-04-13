@@ -4,8 +4,8 @@ const appointmentSchema = new mongoose.Schema(
   {
     doctorId: {
       type: mongoose.Schema.ObjectId,
-      ref: "Doctor",
       required: [true, "appointment must belong to doctor"],
+      ref: "Doctor",
     },
 
     parentId: {
@@ -30,14 +30,14 @@ const appointmentSchema = new mongoose.Schema(
 appointmentSchema.pre(/^find/, function (next) {
   this.populate({
     path: "doctorId",
-    select: "user",
+    select: "parent",
   });
   next();
 });
 appointmentSchema.pre(/^find/, function (next) {
   this.populate({
     path: "parentId",
-    select: "childName",
+    select: "userName email role",
   });
   next();
 });

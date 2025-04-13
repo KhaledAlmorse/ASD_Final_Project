@@ -2,7 +2,7 @@ const { check } = require("express-validator");
 
 const validatorMiddlware = require("../../middlware/validatorMiddlware");
 const bcrypt = require("bcryptjs");
-const User = require("../../models/userModel");
+const Parent = require("../../models/parentModel");
 
 exports.createDoctortValidator = [
   check("speciailization")
@@ -51,13 +51,13 @@ exports.changeLoggedDoctorPasswordValidator = [
     .withMessage("Password is required..")
     .custom(async (val, { req }) => {
       //*1-Verify current password
-      const user = await User.findOne(req.doctor.user);
-      if (!user) {
-        throw new Error(`There is no user for this id:${req.doctor.user}`);
+      const parent = await Parent.findOne(req.doctor.parent);
+      if (!parent) {
+        throw new Error(`There is no parent for this id:${req.doctor.parent}`);
       }
       const isCorrectPassword = await bcrypt.compare(
         req.body.currentPassword,
-        user.password
+        parent.password
       );
       if (!isCorrectPassword) {
         throw new Error(`Current Password Incorrect`);

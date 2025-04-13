@@ -3,44 +3,44 @@ const express = require("express");
 const {
   createParent,
   getAllParents,
-  getSpecificParents,
-  updateSpecificParents,
-  deleteSpecificParents,
+  getSpecificParent,
+  updateParent,
+  changePassword,
+  deleteParent,
   getLoggedParentData,
   updateLoggedParentPassword,
   updateLoggedParentData,
   deleteLoggedParentData,
   activateLoggedParentData,
+  uploadParentImage,
   uploadToCaloud,
-  uploadUserImage,
 } = require("../services/parentServices");
 
 const AuthServices = require("../services/authServices");
 
 const {
   createParentValidator,
-  getParentValidaotr,
+  geteParentValidator,
   updateParentValidator,
-  deleteParentValidaotr,
+  changePasswordValidator,
+  deleteParentValidator,
   changeLoggedParentPasswordValidator,
+  updateLoggedParentDataValidator,
 } = require("../utils/validator/parentValidator");
-
 const router = express();
 
-//*Protect parent route
 router
-  .route("/getParentData")
+  .route("/getMe")
   .get(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("parent"),
+    AuthServices.allowedToParent("parent"),
     getLoggedParentData
   );
-
 router
   .route("/updateMypassword")
   .put(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("parent"),
+    AuthServices.allowedToParent("parent"),
     changeLoggedParentPasswordValidator,
     updateLoggedParentPassword
   );
@@ -49,7 +49,8 @@ router
   .route("/updateMe")
   .put(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("parent"),
+    AuthServices.allowedToParent("parent"),
+    updateLoggedParentDataValidator,
     updateLoggedParentData
   );
 
@@ -57,7 +58,7 @@ router
   .route("/deleteMe")
   .put(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("parent"),
+    AuthServices.allowedToParent("parent"),
     deleteLoggedParentData
   );
 
@@ -65,20 +66,24 @@ router
   .route("/activeMe")
   .put(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("parent"),
+    AuthServices.allowedToParent("parent"),
     activateLoggedParentData
   );
 
-// router.use(AuthServices.protectForUser, AuthServices.allowedTo("admin"));
-
+//*Admin
+// router.use(AuthServices.protectForUser, AuthServices.allowedToParent("admin"));
 router
   .route("/")
-  .post(uploadUserImage, uploadToCaloud, createParentValidator, createParent)
+  .post(uploadParentImage, uploadToCaloud, createParentValidator, createParent)
   .get(getAllParents);
 router
   .route("/:id")
-  .get(getParentValidaotr, getSpecificParents)
-  .put(updateParentValidator, updateSpecificParents)
-  .delete(deleteParentValidaotr, deleteSpecificParents);
+  .get(geteParentValidator, getSpecificParent)
+  .put(uploadParentImage, uploadToCaloud, updateParentValidator, updateParent)
+  .delete(deleteParentValidator, deleteParent);
+
+router
+  .route("/changePassword/:id")
+  .put(changePasswordValidator, changePassword);
 
 module.exports = router;

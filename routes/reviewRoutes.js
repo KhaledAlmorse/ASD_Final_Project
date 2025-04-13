@@ -25,7 +25,7 @@ router
   .route("/")
   .post(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("parent"),
+    AuthServices.allowedToParent("parent"),
     setDoctorIdToBody,
     createReviewValidator,
     createReview
@@ -36,13 +36,13 @@ router
   .get(getReviewValidator, getSpecificReviews)
   .put(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("parent"),
+    AuthServices.allowedToParent("parent"),
     updateReviewValidator,
     updateSpecificReviews
   )
   .delete(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("parent", "admin"),
+    AuthServices.allowedToParent("parent", "admin"),
     deleteReviewValidator,
     deleteSpecificReviews
   );

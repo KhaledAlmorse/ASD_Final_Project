@@ -33,7 +33,7 @@ const reviewSchema = new mongoose.Schema(
 reviewSchema.pre(/^find/, function (next) {
   this.populate({
     path: "parent",
-    select: "childName birthday",
+    select: "userName email role",
   });
   next();
 });

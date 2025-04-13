@@ -7,6 +7,7 @@ const {
   confirmAppointment,
   cancelAppointment,
   getDoctorAppointments,
+
   updateAppointment,
   getAllAppointment,
   deleteAppointment,
@@ -64,7 +65,7 @@ router
   .route("/bookAppointment")
   .post(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("parent"),
+    AuthServices.allowedToParent("parent"),
     bookAppointmentValidator,
     bookAppointment
   );
@@ -73,7 +74,7 @@ router
   .route("/")
   .get(
     AuthServices.protectForParent,
-    AuthServices.allowedTo("parent"),
+    AuthServices.allowedToParent("parent"),
     getPatientBookings
   );
 
@@ -95,7 +96,7 @@ router
   .route("/cancel")
   .get(
     AuthServices.protectForParent,
-    AuthServices.allowedToForParent("parent"),
+    AuthServices.allowedToParent("parent"),
     cancelAppointmentValidator,
     cancelAppointment
   );

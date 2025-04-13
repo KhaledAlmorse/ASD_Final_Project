@@ -3,9 +3,8 @@ const asyncHandler = require("express-async-handler");
 const ApiError = require("../utils/apiError");
 const Doctor = require("../models/doctorModel");
 const Appointment = require("../models/appointmentModel");
-const User = require("../models/userModel");
-const sendEmail = require("../utils/sendEmail");
 const Parent = require("../models/parentModel");
+const sendEmail = require("../utils/sendEmail");
 
 //** 1- Doctor Creates Available Time Slots
 //* protected as doctor

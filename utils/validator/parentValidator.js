@@ -1,63 +1,117 @@
 const { check } = require("express-validator");
-
-const validatorMiddlware = require("../../middlware/validatorMiddlware");
 const bcrypt = require("bcryptjs");
 
-const User = require("../../models/userModel");
+const validatorMiddlware = require("../../middlware/validatorMiddlware");
+const Parent = require("../../models/parentModel");
 
 exports.createParentValidator = [
-  check("childName")
+  check("userName")
     .notEmpty()
-    .withMessage("Child Name is Required..")
+    .withMessage("user name required..")
     .isLength({ max: 20 })
-    .withMessage("Too long Child name.."),
+    .withMessage("Too long user name"),
 
-  check("birthday").notEmpty().withMessage("Child Birthday is Required.."),
-
-  check("gender").notEmpty().withMessage("Child Gender is Required.."),
-
-  check("address").notEmpty().withMessage("Child Address is Required.."),
-
-  check("healthDetails").optional(),
-
-  validatorMiddlware,
-];
-
-exports.getParentValidaotr = [
-  check("id").isMongoId().withMessage("Invalid Id Format.."),
-  validatorMiddlware,
-];
-exports.updateParentValidator = [
-  check("id").isMongoId().withMessage("Invalid Id Format.."),
-  check("user")
+  check("email")
     .notEmpty()
-    .withMessage("Parent must belong to User")
-    .isMongoId()
-    .withMessage("Ivalid Id Format")
-    .custom(async (val, { req }) => {
-      const user = await User.findById(req.body.user);
-      if (!user) {
-        throw new Error(`The parent must belong to User..`);
+    .withMessage("Email is required..")
+    .isEmail()
+    .withMessage("Invalid Email Format")
+    .custom(async (val) => {
+      const parent = await Parent.findOne({ email: val });
+      if (parent) {
+        throw new Error(" Email exist please write another email..");
       }
     }),
 
-  check("childName")
-    .optional()
-    .isLength({ max: 20 })
-    .withMessage("Too long Child name.."),
+  check("phone")
+    .notEmpty()
+    .withMessage("Phone is required..")
+    .isMobilePhone(["ar-EG", "ar-SA"])
+    .withMessage("Invaild Phone Number Only Egy _ SA Phone Numbers"),
 
-  check("birthday").optional(),
+  check("address").notEmpty().withMessage("Address is required.."),
 
-  check("gender").optional(),
+  check("password").notEmpty().withMessage("Password is required.."),
+  check("confirmPassword")
+    .notEmpty()
+    .withMessage("Password Confirm is required..")
+    .custom((val, { req }) => {
+      if (val != req.body.password) {
+        return Promise.reject(new Error("incorrect password confirmation.."));
+      }
+      return true;
+    }),
 
-  check("address").optional(),
-
-  check("healthDetails").optional(),
+  check("age").notEmpty().withMessage("Age is Required..").isNumeric(),
 
   validatorMiddlware,
 ];
-exports.deleteParentValidaotr = [
-  check("id").isMongoId().withMessage("Invalid Id Format.."),
+
+exports.geteParentValidator = [
+  check("id").isMongoId().withMessage("Invalid user id"),
+  validatorMiddlware,
+];
+exports.updateParentValidator = [
+  check("id").isMongoId().withMessage("Invalid parent id"),
+  check("userName").optional(),
+
+  check("email")
+    .optional()
+    .isEmail()
+    .withMessage("Invalid Email Format")
+    .custom(async (val) => {
+      const parent = await Parent.findOne({ email: val });
+      if (parent) {
+        throw new Error(" Email exist please write another email..");
+      }
+    }),
+
+  check("phone")
+    .optional()
+    .isMobilePhone(["ar-EG", "ar-SA"])
+    .withMessage("Invaild Phone Number Only Egy _ SA Phone Numbers"),
+  check("age").notEmpty().withMessage("Age is Required..").isNumeric(),
+  check("address").notEmpty().withMessage("Address is required.."),
+];
+
+exports.changePasswordValidator = [
+  check("id").isMongoId().withMessage("Invalid parent id"),
+
+  check("currentPassword")
+    .notEmpty()
+    .withMessage("Current Password is required.."),
+
+  check("confirmPassword")
+    .notEmpty()
+    .withMessage("Password Confirm is required.."),
+
+  check("password")
+    .notEmpty()
+    .withMessage("Password is required..")
+    .custom(async (val, { req }) => {
+      //*1-Verify current password
+      const parent = await Parent.findById(req.params.id);
+      if (!parent) {
+        throw new Error(`There is no parent for this id:${req.params.id}`);
+      }
+      const isCorrectPassword = await bcrypt.compare(
+        req.body.currentPassword,
+        parent.password
+      );
+      if (!isCorrectPassword) {
+        throw new Error(`Current Password Incorrect`);
+      }
+      //*2-verify Password confirm
+      if (val != req.body.confirmPassword) {
+        throw new Error("Confirm Password Incorrect");
+      }
+    }),
+
+  validatorMiddlware,
+];
+
+exports.deleteParentValidator = [
+  check("id").isMongoId().withMessage("Invalid user id"),
   validatorMiddlware,
 ];
 
@@ -75,13 +129,13 @@ exports.changeLoggedParentPasswordValidator = [
     .withMessage("Password is required..")
     .custom(async (val, { req }) => {
       //*1-Verify current password
-      const user = await User.findOne(req.parent.user);
-      if (!user) {
-        throw new Error(`There is no user for this id:${req.user._id}`);
+      const parent = await Parent.findById(req.parent._id);
+      if (!parent) {
+        throw new Error(`There is no parent for this id:${req.parent._id}`);
       }
       const isCorrectPassword = await bcrypt.compare(
         req.body.currentPassword,
-        user.password
+        parent.password
       );
       if (!isCorrectPassword) {
         throw new Error(`Current Password Incorrect`);
@@ -93,4 +147,27 @@ exports.changeLoggedParentPasswordValidator = [
     }),
 
   validatorMiddlware,
+];
+
+exports.updateLoggedParentDataValidator = [
+  check("userName").optional(),
+
+  check("email")
+    .optional()
+    .isEmail()
+    .withMessage("Invalid Email Format")
+    .custom(async (val) => {
+      const parent = await Parent.findOne({ email: val });
+      if (parent) {
+        throw new Error(" Email exist please write another email..");
+      }
+    }),
+
+  check("phone")
+    .optional()
+    .isMobilePhone(["ar-EG", "ar-SA"])
+    .withMessage("Invaild Phone Number Only Egy _ SA Phone Numbers"),
+
+  check("age").notEmpty().withMessage("Age is Required..").isNumeric(),
+  check("address").notEmpty().withMessage("Address is required.."),
 ];

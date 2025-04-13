@@ -3,7 +3,7 @@ const { check } = require("express-validator");
 const validatorMiddlware = require("../../middlware/validatorMiddlware");
 const Parent = require("../../models/parentModel");
 const Review = require("../../models/reviewModel");
-const User = require("../../models/userModel");
+const User = require("../../models/parentModel");
 
 exports.createReviewValidator = [
   check("title").optional(),

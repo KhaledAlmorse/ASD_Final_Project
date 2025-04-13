@@ -6,7 +6,7 @@ const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const { cloudinaryConfig } = require("../utils/cloudinary");
 
-const User = require("../models/userModel");
+const User = require("../models/parentModel");
 const Parent = require("../models/parentModel");
 const Doctor = require("../models/doctorModel");
 
@@ -23,13 +23,15 @@ const createToken = require("../utils/createToken");
  * @access public/parent
  */
 
-exports.singupForUser = asyncHandler(async (req, res, next) => {
+exports.singupForParent = asyncHandler(async (req, res, next) => {
   //*1- create User
-  const user = await User.create({
+  const parent = await Parent.create({
     userName: req.body.userName,
     email: req.body.email,
     phone: req.body.phone,
     password: req.body.password,
+    age: req.body.age,
+    address: req.body.address,
   });
 
   //* Generate reset random 6 digit and save it in
@@ -40,15 +42,15 @@ exports.singupForUser = asyncHandler(async (req, res, next) => {
     .digest("hex");
 
   //* save hashed Email rest code into db
-  user.emailResetCode = hashResetCode;
+  parent.emailResetCode = hashResetCode;
   //* add expiration time for Email reset code (10 mints)
-  user.emailResetExpire = Date.now() + 10 * 60 * 1000;
+  parent.emailResetExpire = Date.now() + 10 * 60 * 1000;
 
-  user.emailResetVerfied = false;
-  user.save();
+  parent.emailResetVerfied = false;
+  parent.save();
 
   //*1-Send reset Code To email in body
-  let message = `Hi ${user.userName},\n We received a request to reset the Email on your ASD Account. \n ${resetCode} \n Enter this code to complete the reset. \n Thanks for helping us keep your account secure.\n The ASD Team`;
+  let message = `Hi ${parent.userName},\n We received a request to reset the Email on your ASD Account. \n ${resetCode} \n Enter this code to complete the reset. \n Thanks for helping us keep your account secure.\n The ASD Team`;
 
   try {
     await sendEmail({
@@ -57,17 +59,17 @@ exports.singupForUser = asyncHandler(async (req, res, next) => {
       message,
     });
   } catch (error) {
-    user.emailResetCode = undefined;
-    user.emailResetExpire = undefined;
-    user.emailResetVerfied = undefined;
-    await user.save();
+    parent.emailResetCode = undefined;
+    parent.emailResetExpire = undefined;
+    parent.emailResetVerfied = undefined;
+    await parent.save();
     return next(new ApiError(`There is an error in sending email`, 500));
   }
 
   //*2-Generate Token
-  const token = createToken(user._id);
+  const token = createToken(parent._id);
 
-  res.status(200).json({ data: user, token });
+  res.status(200).json({ data: parent, token });
 });
 /**
  * Verify Email Reset Code
@@ -82,15 +84,15 @@ exports.verifyEmailResetCode = asyncHandler(async (req, res, next) => {
     .update(req.body.resetCode)
     .digest("hex");
 
-  const user = await User.findOne({
+  const parent = await Parent.findOne({
     emailResetCode: hashResetCode,
   });
 
-  if (!user) {
+  if (!parent) {
     return next(new ApiError(`Reset code invalid or expired`, 404));
   }
-  user.emailResetVerfied = true;
-  await user.save();
+  parent.emailResetVerfied = true;
+  await parent.save();
 
   res.status(200).json({ message: "Verify Success.." });
 });
@@ -100,13 +102,13 @@ exports.verifyEmailResetCode = asyncHandler(async (req, res, next) => {
  * @router Post /api/v1/auth/login
  * @access public/parent
  */
-exports.loginForUser = asyncHandler(async (req, res, next) => {
-  const user = await User.findOne({ email: req.body.email });
+exports.loginForparent = asyncHandler(async (req, res, next) => {
+  const parent = await Parent.findOne({ email: req.body.email });
 
-  if (!user || !(await bcrypt.compare(req.body.password, user.password))) {
+  if (!parent || !(await bcrypt.compare(req.body.password, parent.password))) {
     return next(new ApiError(`Incorrect Email or Password`, 401));
   }
-  if (!user.emailResetVerfied) {
+  if (!parent.emailResetVerfied) {
     return next(
       new ApiError(`Your are not verify your account, please try again`, 404)
     );
@@ -117,113 +119,12 @@ exports.loginForUser = asyncHandler(async (req, res, next) => {
   // user.emailResetVerfied = undefined;
   // await user.save();
 
-  const token = createToken(user._id);
-
-  res.status(200).json({ data: user, token });
-});
-
-//*
-exports.protectForUser = asyncHandler(async (req, res, next) => {
-  //1-check if token exist , if exist get it
-  let token;
-  if (
-    req.headers.authorization &&
-    req.headers.authorization.startsWith("Bearer")
-  ) {
-    token = req.headers.authorization.split(" ")[1];
-  }
-  if (!token) {
-    return next(
-      new ApiError("you are not login, please login to access this route", 401)
-    );
-  }
-  //2-verify token (no change happens ,expired token )
-  const decoded = jwt.verify(token, process.env.JWT_SCRET_KEY);
-
-  //3-check if user exsits
-  const currentUser = await User.findById(decoded.userId);
-  if (!currentUser) {
-    return next(
-      new ApiError(
-        `The user that belong to this token does no longer exist`,
-        404
-      )
-    );
-  }
-
-  if (currentUser.passwordChangedAt) {
-    const passChangedTimestamp = parseInt(
-      currentUser.passwordChangedAt.getTime() / 1000,
-      10
-    );
-    if (passChangedTimestamp > decoded.iat) {
-      return next(
-        new ApiError(
-          `User recently changed his password, please login again..`,
-          401
-        )
-      );
-    }
-  }
-
-  req.user = currentUser;
-
-  next();
-});
-
-//******* Authentication For Parnet */
-
-/**
- * Singup For Parent
- * @router Post /api/v1/auth/singupForParent
- * @access public/parent
- */
-exports.singupForParent = asyncHandler(async (req, res, next) => {
-  const parent = await Parent.create({
-    user: req.user._id,
-    childName: req.body.childName,
-    birthday: req.body.birthday,
-    gender: req.body.gender,
-    address: req.body.address,
-    healthDetails: req.body.healthDetails,
-  });
-
-  const currentUser = await User.findById(req.user._id);
-  currentUser.role = "parent";
-  await currentUser.save();
-
   const token = createToken(parent._id);
-  res.status(200).json({ status: "Success", data: parent, token });
-});
-/**
- * Login For Parent
- * @router Post /api/v1/auth/loginForParent
- * @access public/parent
- */
 
-exports.loginForParent = asyncHandler(async (req, res, next) => {
-  //1-get user based on email(from req.body)
-  //2-check if password is correct
-  const currentUser = await User.findOne({ email: req.body.email });
-  if (
-    !currentUser ||
-    !(await bcrypt.compare(req.body.password, currentUser.password))
-  ) {
-    return next(new ApiError(`Invalid Email or Password..`, 404));
-  }
-  //3-get parent document for this user_id
-  const parent = await Parent.findOne({ user: currentUser._id }); // Use findOne with a query
-  if (!parent) {
-    return next(new ApiError(`Parent not found for this user.`, 404));
-  }
-  // currentUser.role = "parent";
-  // await currentUser.save();
-
-  //4-create token and send the data and token to user as resposne
-  const token = createToken(parent._id);
   res.status(200).json({ data: parent, token });
 });
 
+//*
 exports.protectForParent = asyncHandler(async (req, res, next) => {
   //1-check if token exist , if exist get it
   let token;
@@ -246,17 +147,15 @@ exports.protectForParent = asyncHandler(async (req, res, next) => {
   if (!currentParent) {
     return next(
       new ApiError(
-        `The user that belong to this token does no longer exist`,
+        `The PArent that belong to this token does no longer exist`,
         404
       )
     );
   }
 
-  const user = await User.findById(currentParent.user);
-
-  if (user.passwordChangedAtForParent) {
+  if (currentParent.passwordChangedAt) {
     const passChangedTimestamp = parseInt(
-      user.passwordChangedAtForParent.getTime() / 1000,
+      currentParent.passwordChangedAt.getTime() / 1000,
       10
     );
     if (passChangedTimestamp > decoded.iat) {
@@ -314,15 +213,16 @@ exports.pdfName = asyncHandler(async (req, res, next) => {
  */
 exports.singupForDoctor = asyncHandler(async (req, res, next) => {
   const doctor = await Doctor.create({
-    user: req.user._id,
+    parent: req.parent._id,
     speciailization: req.body.speciailization,
     qualifications: req.body.qualifications,
     medicalLicense: req.body.medicalLicense,
     address: req.body.address,
     Session_price: req.body.Session_price,
   });
+  console.log(req.parent);
 
-  const currentUser = await User.findById(req.user._id);
+  const currentUser = await Parent.findById(req.parent._id);
   currentUser.role = "doctor";
   await currentUser.save();
 
@@ -337,15 +237,15 @@ exports.singupForDoctor = asyncHandler(async (req, res, next) => {
  */
 
 exports.loginForDoctor = asyncHandler(async (req, res, next) => {
-  const currentUser = await User.findOne({ email: req.body.email });
+  const currentParent = await Parent.findOne({ email: req.body.email });
   if (
-    !currentUser ||
-    !(await bcrypt.compare(req.body.password, currentUser.password))
+    !currentParent ||
+    !(await bcrypt.compare(req.body.password, currentParent.password))
   ) {
     return next(new ApiError(`Invalid Email or Password..`, 404));
   }
 
-  const doctor = await Doctor.findOne({ user: currentUser._id });
+  const doctor = await Doctor.findOne({ parent: currentParent._id });
   if (!doctor) {
     return next(new ApiError(`Doctor not found for this user.`, 404));
   }
@@ -385,11 +285,11 @@ exports.protectForDoctor = asyncHandler(async (req, res, next) => {
     );
   }
 
-  const user = await User.findById(currentDoctor.user);
+  const parent = await Parent.findById(currentDoctor.parent);
 
-  if (user.passwordChangedAtForDoctor) {
+  if (parent.passwordChangedAtForDoctor) {
     const passChangedTimestamp = parseInt(
-      user.passwordChangedAtForDoctor.getTime() / 1000,
+      parent.passwordChangedAtForDoctor.getTime() / 1000,
       10
     );
     if (passChangedTimestamp > decoded.iat) {
@@ -409,18 +309,9 @@ exports.protectForDoctor = asyncHandler(async (req, res, next) => {
 
 // @desc:  Authorization[user Permission]
 //["manger","admin"]
-exports.allowedTo = (...roles) =>
+exports.allowedToParent = (...roles) =>
   asyncHandler(async (req, res, next) => {
-    if (!roles.includes(req.user.role)) {
-      return next(new ApiError("you are not allow to access this route", 403));
-    }
-    next();
-  });
-
-exports.allowedToForParent = (...roles) =>
-  asyncHandler(async (req, res, next) => {
-    const user = await User.findOne({ _id: req.parent.user });
-    if (!roles.includes(user.role)) {
+    if (!roles.includes(req.parent.role)) {
       return next(new ApiError("you are not allow to access this route", 403));
     }
     next();
@@ -428,8 +319,8 @@ exports.allowedToForParent = (...roles) =>
 
 exports.allowedToForDoctor = (...roles) =>
   asyncHandler(async (req, res, next) => {
-    const user = await User.findOne({ _id: req.doctor.user });
-    if (!roles.includes(user.role)) {
+    const parent = await Parent.findOne({ _id: req.doctor.parent });
+    if (!roles.includes(parent.role)) {
       return next(new ApiError("you are not allow to access this route", 403));
     }
     next();
@@ -442,8 +333,8 @@ exports.allowedToForDoctor = (...roles) =>
  */
 exports.forgotPassword = asyncHandler(async (req, res, next) => {
   //*1- Get User by email
-  const user = await User.findOne({ email: req.body.email });
-  if (!user) {
+  const parent = await Parent.findOne({ email: req.body.email });
+  if (!parent) {
     return next(
       new ApiError(`There is no user for this email ${req.body.email}`, 404)
     );
@@ -456,14 +347,14 @@ exports.forgotPassword = asyncHandler(async (req, res, next) => {
     .digest("hex");
 
   //* save hashed password rest code into db
-  user.passwordResetCode = hashResetCode;
+  parent.passwordResetCode = hashResetCode;
   //* add expiration time for password reset code (10 mints)
-  user.passwordResetExpire = Date.now() + 10 * 60 * 1000;
+  parent.passwordResetExpire = Date.now() + 10 * 60 * 1000;
 
-  user.passwordResetVerfied = false;
-  user.save();
+  parent.passwordResetVerfied = false;
+  parent.save();
   //*3-send the reset code via email
-  let message = `Hi ${user.userName},\n We received a request to reset the password on your ASD Account. \n ${resetCode} \n Enter this code to complete the reset. \n Thanks for helping us keep your account secure.\n The ASD Team`;
+  let message = `Hi ${parent.userName},\n We received a request to reset the password on your ASD Account. \n ${resetCode} \n Enter this code to complete the reset. \n Thanks for helping us keep your account secure.\n The ASD Team`;
 
   try {
     await sendEmail({
@@ -472,10 +363,10 @@ exports.forgotPassword = asyncHandler(async (req, res, next) => {
       message,
     });
   } catch (error) {
-    user.passwordResetCode = undefined;
-    user.passwordResetExpire = undefined;
-    user.passwordResetVerfied = undefined;
-    await user.save();
+    parent.passwordResetCode = undefined;
+    parent.passwordResetExpire = undefined;
+    parent.passwordResetVerfied = undefined;
+    await parent.save();
     return next(new ApiError(`There is an error in sending email`, 500));
   }
 
@@ -497,16 +388,16 @@ exports.verifyPasswordResetCode = asyncHandler(async (req, res, next) => {
     .update(req.body.resetCode)
     .digest("hex");
 
-  const user = await User.findOne({
+  const parent = await Parent.findOne({
     passwordResetCode: hashResetCode,
     passwordResetExpire: { $gt: Date.now() },
   });
 
-  if (!user) {
+  if (!parent) {
     return next(new ApiError(`Reset code invalid or expired`, 404));
   }
-  user.passwordResetVerfied = true;
-  await user.save();
+  parent.passwordResetVerfied = true;
+  await parent.save();
 
   res.status(200).json({ message: "Verify Success.." });
 });
@@ -518,23 +409,23 @@ exports.verifyPasswordResetCode = asyncHandler(async (req, res, next) => {
  */
 exports.resetPasseword = asyncHandler(async (req, res, next) => {
   //*1-find user based on email in body
-  const user = await User.findOne({ email: req.body.email });
-  if (!user) {
+  const parent = await Parent.findOne({ email: req.body.email });
+  if (!parent) {
     return next(
-      new ApiError(`There is no user for this email: ${req.body.email}`, 404)
+      new ApiError(`There is no parent for this email: ${req.body.email}`, 404)
     );
   }
-  if (!user.passwordResetVerfied) {
+  if (!parent.passwordResetVerfied) {
     return next(new ApiError(`Reset code not verified`, 400));
   }
-  user.password = req.body.newPassword;
-  user.passwordResetCode = undefined;
-  user.passwordResetExpire = undefined;
-  user.passwordResetVerfied = undefined;
+  parent.password = req.body.newPassword;
+  parent.passwordResetCode = undefined;
+  parent.passwordResetExpire = undefined;
+  parent.passwordResetVerfied = undefined;
 
-  await user.save();
+  await parent.save();
 
-  const token = createToken(user._id);
+  const token = createToken(parent._id);
 
   res.status(200).json({ message: "Reset Code Succsesfully...", token });
 });

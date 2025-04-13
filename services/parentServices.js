@@ -2,17 +2,17 @@ const asyncHandler = require("express-async-handler");
 const bcrypt = require("bcryptjs");
 const multer = require("multer");
 
-const ApiError = require("../utils/apiError");
-const Parent = require("../models/parentModel");
-const User = require("../models/userModel");
-const createToken = require("../utils/createToken");
-const factory = require("./handlersFactory");
 const { cloudinaryConfig } = require("../utils/cloudinary");
 
-//*1- DiskStorage engine
-const multerStorageForImage = multer.diskStorage({});
+const ApiError = require("../utils/apiError");
+const Parent = require("../models/parentModel");
+const createToken = require("../utils/createToken");
+const factory = require("./handlersFactory");
 
-const multerFilterForImage = function (req, file, cb) {
+//*1- DiskStorage engine
+const multerStorage = multer.diskStorage({});
+
+const multerFilter = function (req, file, cb) {
   if (file.mimetype.startsWith("image")) {
     cb(null, true);
   } else {
@@ -20,15 +20,14 @@ const multerFilterForImage = function (req, file, cb) {
   }
 };
 
-const upload = multer({
-  storage: multerStorageForImage,
-  fileFilter: multerFilterForImage,
-});
+const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
 
-exports.uploadUserImage = upload.single("image");
+exports.uploadParentImage = upload.single("image");
 
 exports.uploadToCaloud = asyncHandler(async (req, res, next) => {
   if (req.file) {
+    console.log(req.file);
+
     const data = await cloudinaryConfig().uploader.upload(req.file.path, {
       folder: "Cloud/Remote",
       resource_type: "image",
@@ -39,148 +38,150 @@ exports.uploadToCaloud = asyncHandler(async (req, res, next) => {
   }
   next();
 });
-
 /**
  * Create Parent
- * @router Post /api/v1/parents
- * @access private/parent
+ * @router Post /api/v1/Parents
+ * @access private/Parent
  */
 
 exports.createParent = factory.createOne(Parent);
 
 /**
  * Get All Parent
- * @router Post /api/v1/parents
+ * @router Get /api/v1/Parents
  * @access private/Parent
  */
-
 exports.getAllParents = factory.getAll(Parent);
+
 /**
- * Get Specific Parent
- * @router Post /api/v1/parents/:id
+ * Get Spesific Parent
+ * @router Get /api/v1/Parents/:id
  * @access private/Parent
  */
 
-exports.getSpecificParents = factory.getOne(Parent);
+exports.getSpecificParent = factory.getOne(Parent);
+
 /**
- * Update Specific Parent
- * @router Put /api/v1/parents/:id
+ * Update Parent Data
+ * @router Put /api/v1/Parents/:id
  * @access private/Parent
  */
-
-exports.updateSpecificParents = factory.updateOne(Parent);
+exports.updateParent = factory.updateOne(Parent);
 
 /**
- * Delete Specific Parent
- * @router delete /api/v1/parents/:id
+ * Delete Parent Data
+ * @router Delete /api/v1/Parents/:id
  * @access private/Parent
  */
-
-exports.deleteSpecificParents = factory.deleteOne(Parent);
+exports.deleteParent = factory.deleteOne(Parent);
 
 /**
- * Get Logged Parent
- * @router Get /api/v1/parents/getMe
- * @access protect/parent
+ * Update User Password
+ * @router Put /api/v1/users/changePassword/:id
+ * @access private/user
  */
-exports.getLoggedParentData = asyncHandler(async (req, res, next) => {
-  const parent = await Parent.findById(req.parent._id).populate({
-    path: "user",
-    select: "userName email password active",
-  });
+exports.changePassword = asyncHandler(async (req, res, next) => {
+  const id = req.params.id;
+  const parent = await Parent.findByIdAndUpdate(
+    id,
+    {
+      password: await bcrypt.hash(req.body.password, 12),
+      passwordChangedAt: Date.now(),
+    },
+    { new: true }
+  );
   if (!parent) {
-    return next(new ApiError(`There is no user for this id:${req.parent.id}`));
+    return next(new ApiError(`There is no parent for this id ${id}`, 404));
   }
+  res.status(200).json({ data: parent });
+});
 
+/**
+ * Get Logged User
+ * @router Get /api/v1/users/getMe
+ * @access protect/user
+ */
+
+exports.getLoggedParentData = asyncHandler(async (req, res, next) => {
+  const parent = await Parent.findById(req.parent._id);
+  if (!parent) {
+    return next(
+      new ApiError(`There is no parent for this id:${req.parent.id}`)
+    );
+  }
   res.status(200).json({ data: parent });
 });
 
 /**
  * Update Logged Parent Password
- * @router Put /api/v1/parents/updateMyPassword
- * @access protect/user
+ * @router Put /api/v1/Parents/updateMyPassword
+ * @access protect/Parent
  */
 
 exports.updateLoggedParentPassword = asyncHandler(async (req, res, next) => {
-  //1-get user based on req.parent.user
-  //2-change the password
-
-  const user = await User.findByIdAndUpdate(
-    req.parent.user,
+  const parent = await Parent.findByIdAndUpdate(
+    req.parent._id,
     {
       password: await bcrypt.hash(req.body.password, 12),
-      passwordChangedAtForParent: Date.now(),
+      passwordChangedAt: Date.now(),
     },
     { new: true }
   );
 
-  //3-generate token and send the response
-  const token = createToken(req.parent._id);
-  res.status(200).json({ data: req.parent, token });
+  const token = createToken(parent._id);
+
+  res.status(200).json({ data: parent, token });
 });
 
 /**
  * Update Logged Parent Password
- * @router Put /api/v1/parents/updateMe
- * @access protect/user
+ * @router Put /api/v1/Parents/updateMe
+ * @access protect/Parent
  */
 
 exports.updateLoggedParentData = asyncHandler(async (req, res, next) => {
-  const parent = await Parent.findById(req.parent._id).populate({
-    path: "user",
-    select: "userName email phone",
-  });
+  const parent = await Parent.findByIdAndUpdate(
+    req.parent._id,
+    {
+      userName: req.body.userName,
+      phone: req.body.phone,
+      email: req.body.email,
+      age: req.body.age,
+      address: req.body.address,
+    },
+    { new: true }
+  );
   if (!parent) {
-    return next(new ApiError("Parent not found..", 404));
+    return next(new ApiError(`There is no parent for this id ${id}`, 404));
   }
-
-  parent.childName = req.body.childName;
-  parent.birthday = req.body.birthday;
-  parent.gender = req.body.gender;
-  parent.address = req.body.address;
-  parent.healthDetails = req.body.healthDetails;
-
-  await parent.save();
-
-  const user = await User.findById(parent.user);
-  if (!user) {
-    return next(new ApiError("User not found..", 404));
-  }
-  user.userName = req.body.userName;
-  user.email = req.body.email;
-  user.phone = req.body.phone;
-
-  await user.save();
-
   res.status(200).json({ data: parent });
 });
 
 /**
  * Delete Parent Data
- * @router Delete /api/v1/parents/deleteMe
+ * @router Delete /api/v1/Parents/:id
  * @access private/Parent
  */
 exports.deleteLoggedParentData = asyncHandler(async (req, res, next) => {
-  const user = await User.findByIdAndUpdate(req.parent.user, { active: false });
-  if (!user) {
+  const parent = await Parent.findByIdAndUpdate(req.parent._id, {
+    active: false,
+  });
+  if (!parent) {
     return next(
-      new ApiError(`There is no user for this id ${req.parent.user}`, 404)
+      new ApiError(`There is no parent for this id ${req.parent._id}`, 404)
     );
   }
-  res.status(200).json({ status: "deActivate Success" });
+  res.status(200).json({ status: "Success" });
 });
 
-/**
- * Active Parent Data
- * @router Delete /api/v1/parents/activeMe
- * @access private/parent
- */
 exports.activateLoggedParentData = asyncHandler(async (req, res, next) => {
-  const user = await User.findByIdAndUpdate(req.parent.user, { active: true });
-  if (!user) {
+  const parent = await Parent.findByIdAndUpdate(req.parent._id, {
+    active: true,
+  });
+  if (!parent) {
     return next(
-      new ApiError(`There is no user for this id ${req.parent.user}`, 404)
+      new ApiError(`There is no parent for this id ${req.parent._id}`, 404)
     );
   }
-  res.status(200).json({ status: "Activate Success" });
+  res.status(200).json({ status: "Success" });
 });

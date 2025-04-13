@@ -5,7 +5,7 @@ const { cloudinaryConfig } = require("../utils/cloudinary");
 
 const ApiError = require("../utils/apiError");
 const Doctor = require("../models/doctorModel");
-const User = require("../models/userModel");
+const Parent = require("../models/parentModel");
 const createToken = require("../utils/createToken");
 const factory = require("./handlersFactory");
 
@@ -107,7 +107,7 @@ exports.deleteSpecificDoctor = factory.deleteOne(Doctor);
  */
 exports.getLoggedDoctorData = asyncHandler(async (req, res, next) => {
   const doctor = await Doctor.findById(req.doctor._id).populate({
-    path: "user",
+    path: "parent",
     select: "userName email password active",
   });
   if (!doctor) {
@@ -126,8 +126,8 @@ exports.updateLoggedDoctorPassword = asyncHandler(async (req, res, next) => {
   //1-get user based on req.parent.user
   //2-change the password
 
-  const user = await User.findByIdAndUpdate(
-    req.doctor.user,
+  const parent = await Parent.findByIdAndUpdate(
+    req.doctor.parent,
     {
       password: await bcrypt.hash(req.body.password, 12),
       passwordChangedAtForDoctor: Date.now(),
@@ -148,7 +148,7 @@ exports.updateLoggedDoctorPassword = asyncHandler(async (req, res, next) => {
 
 exports.updateLoggedDoctorData = asyncHandler(async (req, res, next) => {
   const doctor = await Doctor.findById(req.doctor._id).populate({
-    path: "user",
+    path: "parent",
     select: "userName email phone",
   });
   if (!doctor) {
@@ -158,19 +158,20 @@ exports.updateLoggedDoctorData = asyncHandler(async (req, res, next) => {
   doctor.speciailization = req.body.speciailization;
   doctor.qualifications = req.body.qualifications;
   doctor.medicalLicense = req.body.medicalLicense;
-  doctor.address = req.body.address;
 
   await doctor.save();
 
-  const user = await User.findById(doctor.user);
-  if (!user) {
-    return next(new ApiError("User not found..", 404));
+  const parent = await Parent.findById(doctor.parent);
+  if (!parent) {
+    return next(new ApiError("Parent not found..", 404));
   }
-  user.userName = req.body.userName;
-  user.email = req.body.email;
-  user.phone = req.body.phone;
+  parent.userName = req.body.userName;
+  parent.email = req.body.email;
+  parent.phone = req.body.phone;
+  parent.age = req.body.age;
+  parent.address = req.body.address;
 
-  await user.save();
+  await parent.save();
 
   res.status(200).json({ data: doctor });
 });
@@ -181,8 +182,10 @@ exports.updateLoggedDoctorData = asyncHandler(async (req, res, next) => {
  * @access private/doctor
  */
 exports.deleteLoggedDoctorData = asyncHandler(async (req, res, next) => {
-  const user = await User.findByIdAndUpdate(req.doctor.user, { active: false });
-  if (!user) {
+  const parent = await Parent.findByIdAndUpdate(req.doctor.parent, {
+    active: false,
+  });
+  if (!parent) {
     return next(
       new ApiError(`There is no user for this id ${req.doctor.user}`, 404)
     );
@@ -196,8 +199,10 @@ exports.deleteLoggedDoctorData = asyncHandler(async (req, res, next) => {
  * @access private/Doctor
  */
 exports.activateLoggedDoctorData = asyncHandler(async (req, res, next) => {
-  const user = await User.findByIdAndUpdate(req.doctor.user, { active: true });
-  if (!user) {
+  const parent = await Parent.findByIdAndUpdate(req.doctor.parent, {
+    active: true,
+  });
+  if (!parent) {
     return next(
       new ApiError(`There is no user for this id ${req.doctor.user}`, 404)
     );

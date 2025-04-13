@@ -1,48 +1,73 @@
 const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 
 const parentSchema = new mongoose.Schema(
   {
-    user: {
-      type: mongoose.Schema.ObjectId,
-      required: [true, "Parent must belong to UserId.."],
-      ref: "User",
-    },
-
-    childName: {
+    userName: {
       type: String,
-      required: [true, "Child Name is required.."],
-      maxlength: [20, "Too long Child Name.."],
+      required: [true, "parent name required.."],
+      maxlength: [20, "Too long parent name"],
     },
 
-    birthday: {
+    email: {
       type: String,
-      required: [true, "Child Birthday is required.."],
+      required: [true, "Email is required.."],
+      lowercase: true,
     },
 
-    gender: {
+    password: {
       type: String,
-      required: [true, "Child Gender is required"],
-      enum: ["male", "female"],
+      requird: [true, "Password is required.."],
     },
 
+    age: {
+      type: Number,
+      requird: [true, "Age is required.."],
+    },
+    phone: {
+      type: String,
+      requird: [true, "Phone is required.."],
+    },
     address: {
       type: String,
-      required: [true, "Child Address is required.."],
+      required: [true, "Address is required."],
     },
 
-    healthDetails: {
-      type: String,
+    active: {
+      type: Boolean,
+      default: true,
     },
+    role: {
+      type: String,
+      enum: ["doctor", "parent", "admin"],
+      default: "parent",
+    },
+    //*Forget Password
+    passwordChangedAt: Date,
+    passwordResetCode: String,
+    passwordResetExpire: Date,
+    passwordResetVerfied: Boolean,
+
+    //*Verify Email
+    emailChangedAt: Date,
+    emailResetCode: String,
+    emailResetExpire: Date,
+    emailResetVerfied: Boolean,
+    //*Change Password for parent
+    passwordChangedAtForParent: Date,
+
+    //*Change Password for Doctor
+    passwordChangedAtForDoctor: Date,
+
     image: String,
   },
   { timestamps: true }
 );
 
-parentSchema.pre(/^find/, function (next) {
-  this.populate({
-    path: "user",
-    select: "userName email role",
-  });
+parentSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) return next();
+  //* hash user password
+  this.password = await bcrypt.hash(this.password, 12);
   next();
 });
 
