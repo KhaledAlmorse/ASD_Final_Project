@@ -252,23 +252,23 @@ exports.cancelAppointment = asyncHandler(async (req, res, next) => {
   appointment.status = "cancelled";
   await appointment.save();
 
-  const doctor = await Doctor.findById(appointment.doctorId);
-  const user_doctor = await User.findById(doctor.user);
-  const user_parent = await User.findById(parent.user);
+  // const doctor = await Doctor.findById(appointment.doctorId);
+  // const user_doctor = await User.findById(doctor.user);
+  // const user_parent = await User.findById(parent.user);
 
-  //* Send confirmation email
-  let message = `We have received your request to cancel your appointment with Parent. ${user_parent.userName} on ${appointment.date} at ${appointment.time} Your appointment has been successfully canceled.
-	.`;
+  // //* Send confirmation email
+  // let message = `We have received your request to cancel your appointment with Parent. ${user_parent.userName} on ${appointment.date} at ${appointment.time} Your appointment has been successfully canceled.
+  // .`;
 
-  try {
-    await sendEmail({
-      email: user_doctor.email,
-      subject: "Appointment Cancelled",
-      message,
-    });
-  } catch (error) {
-    return next(new ApiError(`There was an error sending the email`, 500));
-  }
+  // try {
+  //   await sendEmail({
+  //     email: user_doctor.email,
+  //     subject: "Appointment Cancelled",
+  //     message,
+  //   });
+  // } catch (error) {
+  //   return next(new ApiError(`There was an error sending the email`, 500));
+  // }
 
   res
     .status(200)
@@ -308,22 +308,22 @@ exports.confirmAppointment = asyncHandler(async (req, res, next) => {
   appointment.status = "confirmed";
   await appointment.save();
 
-  // const doctor = await Doctor.findById(appointment.doctorId);
-  const user_doctor = await User.findById(doctor.user);
-  const user_parent = await User.findById(parent.user);
+  // // const doctor = await Doctor.findById(appointment.doctorId);
+  // const user_doctor = await User.findById(doctor.user);
+  // const user_parent = await User.findById(parent.user);
 
-  //* Send confirmation email
-  let message = `We’re pleased to inform you that your appointment with Dr. ${user_doctor.userName} on ${appointment.date} at ${appointment.time} has been confirmed.`;
+  // //* Send confirmation email
+  // let message = `We’re pleased to inform you that your appointment with Dr. ${user_doctor.userName} on ${appointment.date} at ${appointment.time} has been confirmed.`;
 
-  try {
-    await sendEmail({
-      email: user_parent.email,
-      subject: "Appointment Confirmation",
-      message,
-    });
-  } catch (error) {
-    return next(new ApiError(`There was an error sending the email`, 500));
-  }
+  // try {
+  //   await sendEmail({
+  //     email: user_parent.email,
+  //     subject: "Appointment Confirmation",
+  //     message,
+  //   });
+  // } catch (error) {
+  //   return next(new ApiError(`There was an error sending the email`, 500));
+  // }
 
   res
     .status(200)

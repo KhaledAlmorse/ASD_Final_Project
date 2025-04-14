@@ -18,6 +18,8 @@ const {
 
 const AuthServices = require("../services/authServices");
 
+const childRoute = require("./childRoutes");
+
 const {
   createParentValidator,
   geteParentValidator,
@@ -28,6 +30,9 @@ const {
   updateLoggedParentDataValidator,
 } = require("../utils/validator/parentValidator");
 const router = express();
+
+//* Nested Route
+router.use("/:parentId/childs", childRoute);
 
 router
   .route("/getMe")

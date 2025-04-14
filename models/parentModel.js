@@ -60,9 +60,20 @@ const parentSchema = new mongoose.Schema(
     passwordChangedAtForDoctor: Date,
 
     image: String,
+
+    numOfChild: {
+      type: Number,
+      default: 0,
+    },
   },
-  { timestamps: true }
+  { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
+
+parentSchema.virtual("childs", {
+  ref: "Child",
+  foreignField: "parent",
+  localField: "_id",
+});
 
 parentSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();

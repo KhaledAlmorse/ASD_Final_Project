@@ -37,13 +37,6 @@ reviewSchema.pre(/^find/, function (next) {
   });
   next();
 });
-// reviewSchema.pre(/^find/, function (next) {
-//   this.populate({
-//     path: "doctor",
-//     select: "speciailization address",
-//   });
-//   next();
-// });
 
 reviewSchema.statics.calcAverageRatingsAndQuantity = async function (doctorId) {
   const result = await this.aggregate([

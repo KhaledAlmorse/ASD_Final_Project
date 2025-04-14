@@ -14,6 +14,7 @@ const dbConnection = require("./config/database");
 
 //* import our routes
 const parentRoute = require("./routes/parentRoutes");
+const childRoutes = require("./routes/childRoutes");
 const authRoute = require("./routes/authRoutes");
 const doctorRoute = require("./routes/doctorRoutes");
 const appointmentRoute = require("./routes/appointmentRoutes");
@@ -43,6 +44,7 @@ if (process.env.MODE_ENV == "development") {
 
 //*Mount Routes
 app.use("/api/v1/parents", parentRoute);
+app.use("/api/v1/childs", childRoutes);
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/doctors", doctorRoute);
 app.use("/api/v1/appointment", appointmentRoute);

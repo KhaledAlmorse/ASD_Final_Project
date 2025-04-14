@@ -59,7 +59,7 @@ exports.getAllParents = factory.getAll(Parent);
  * @access private/Parent
  */
 
-exports.getSpecificParent = factory.getOne(Parent);
+exports.getSpecificParent = factory.getOne(Parent, "childs");
 
 /**
  * Update Parent Data
