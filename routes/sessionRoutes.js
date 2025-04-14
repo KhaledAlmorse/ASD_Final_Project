@@ -1,0 +1,93 @@
+const express = require("express");
+
+const {
+  createSession,
+  getAllSessions,
+  getSpecificSession,
+  updateSpecificSession,
+  deleteSpecificSession,
+  getAllSessionForSpecificDoctor,
+  getAllSessionForSpecificDoctorByStatus,
+  getAllSessionForSpecificParentByStatus,
+  getAllSessionForSpecificParent,
+  addCommentToSpecificSession,
+} = require("../services/sessionServices");
+
+const {
+  createSessionValidator,
+  deleteSessionValidator,
+  getSessionValidator,
+  updateSessionValidator,
+} = require("../utils/validator/sessionValidator");
+
+const AuthServices = require("../services/authServices");
+
+const router = express.Router();
+
+router
+  .route("/")
+  .post(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("doctor"),
+    createSessionValidator,
+    createSession
+  )
+  .get(getAllSessions);
+router
+  .route("/:id")
+  .get(getSessionValidator, getSpecificSession)
+  .put(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("doctor"),
+    updateSessionValidator,
+    updateSpecificSession
+  )
+  .delete(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("doctor"),
+    deleteSessionValidator,
+    deleteSpecificSession
+  );
+
+///** For Parent */
+router
+  .route("/ForParent/:doctorId")
+  .get(
+    AuthServices.protectForParent,
+    AuthServices.allowedToParent("parent"),
+    getAllSessionForSpecificParent
+  );
+router
+  .route("/ForParent/:doctorId/status/:status")
+  .get(
+    AuthServices.protectForParent,
+    AuthServices.allowedToParent("parent"),
+    getAllSessionForSpecificParentByStatus
+  );
+
+///** For doctor */
+router
+  .route("/ForDoctor/:parentId")
+  .get(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("doctor"),
+    getAllSessionForSpecificDoctor
+  );
+router
+  .route("/ForDoctor/:parentId/status/:status")
+  .get(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("doctor"),
+    getAllSessionForSpecificDoctorByStatus
+  );
+
+//* Add comment
+router
+  .route("/:sessionId/comments")
+  .post(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("doctor"),
+    addCommentToSpecificSession
+  );
+
+module.exports = router;

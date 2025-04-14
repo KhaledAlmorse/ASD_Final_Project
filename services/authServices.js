@@ -147,7 +147,7 @@ exports.protectForParent = asyncHandler(async (req, res, next) => {
   if (!currentParent) {
     return next(
       new ApiError(
-        `The PArent that belong to this token does no longer exist`,
+        `The Parent that belong to this token does no longer exist`,
         404
       )
     );

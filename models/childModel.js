@@ -31,6 +31,8 @@ const childSchema = new mongoose.Schema(
       type: String,
     },
 
+    autism_level: String,
+
     image: String,
   },
   { timestamps: true }
