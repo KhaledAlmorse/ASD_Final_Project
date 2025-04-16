@@ -152,7 +152,7 @@ exports.getAvailableAppointments = asyncHandler(async (req, res, next) => {
   const availableAppointments = await Appointment.find({
     doctorId,
     status: { $in: ["available", "cancelled"] },
-  }).select("date time");
+  }).select("date time day");
 
   if (!availableAppointments) {
     return next(
