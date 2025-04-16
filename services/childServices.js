@@ -35,6 +35,7 @@ exports.createChild = asyncHandler(async (req, res, next) => {
     childName: req.body.childName,
     birthday: req.body.birthday,
     gender: req.body.gender,
+    age: req.body.age,
     healthDetails: req.body.healthDetails,
   });
 
