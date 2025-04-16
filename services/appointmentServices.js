@@ -105,7 +105,7 @@ exports.updateAppointment = asyncHandler(async (req, res, next) => {
 
   appointment.date = date || appointment.date;
   appointment.time = time || appointment.time;
-  appointment.day = time || appointment.day;
+  appointment.day = day || appointment.day;
   await appointment.save();
 
   res.status(200).json({ message: "Appointment updated", appointment });
