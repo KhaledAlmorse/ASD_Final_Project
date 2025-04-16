@@ -3,15 +3,16 @@ const mongoose = require("mongoose");
 const sessionSchema = new mongoose.Schema(
   {
     doctorId: {
-      type: String,
+      type: mongoose.Schema.Types.ObjectId,
       required: [true, "Child Tracking must belong to doctor id .."],
       ref: "Doctor",
     },
     parentId: {
-      type: String,
+      type: mongoose.Schema.Types.ObjectId,
       required: [true, "Child Tracking must belong to parent id .."],
       ref: "Parent",
     },
+
     session_number: {
       type: Number,
       required: [true, "Session Number Required.."],
@@ -33,35 +34,40 @@ const sessionSchema = new mongoose.Schema(
       },
     ],
 
-    //* Review
-    ratingsAverage: {
-      type: Number,
-      min: [true, "Min Rating Value is 1.0"],
-      max: [true, "Max Rating Value is 5.0"],
-    },
-
-    ratingQuantity: {
-      type: Number,
-      default: 0,
-    },
+    session_review: [
+      {
+        id: { type: mongoose.Schema.Types.ObjectId },
+        parentId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Parent",
+        },
+        ratings: {
+          type: Number,
+        },
+        title: {
+          type: String,
+        },
+        createdAt: {
+          type: Date,
+          default: Date.now(),
+        },
+      },
+    ],
   },
-  { timestamps: true }
+  { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
 
+//nested populate
 sessionSchema.pre(/^find/, function (next) {
   this.populate({
     path: "parentId",
-    select: "userName email role childs",
+    select: "userName email role",
+    populate: {
+      path: "childs", // ده الـ virtual field اللي جوه parent
+      select: "childName gender -parent",
+    },
   });
   next();
 });
-
-// sessionSchema.pre(/^find/, function (next) {
-//   this.populate({
-//     path: "doctorId",
-//     select: "parent",
-//   });
-//   next();
-// });
 
 module.exports = mongoose.model("Session", sessionSchema);

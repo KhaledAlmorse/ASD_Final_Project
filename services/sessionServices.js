@@ -3,6 +3,7 @@ const asyncHandler = require("express-async-handler");
 const Session = require("../models/SessionModel");
 const Doctor = require("../models/doctorModel");
 const factory = require("./handlersFactory");
+const ApiFeatures = require("../utils/apiFeatures");
 const ApiError = require("../utils/apiError");
 
 /**

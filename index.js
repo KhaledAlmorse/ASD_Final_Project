@@ -23,6 +23,7 @@ const pharmacyRoute = require("./routes/pharmacyRoutes");
 const medicanRoute = require("./routes/medicanRoutes ");
 const educationRoute = require("./routes/educationRouter");
 const sessionRoute = require("./routes/sessionRoutes");
+const sessionReviewRoute = require("./routes/sessionReviewRoutes");
 
 //* DB Connection
 dbConnection();
@@ -54,6 +55,7 @@ app.use("/api/v1/pharmacy", pharmacyRoute);
 app.use("/api/v1/medican", medicanRoute);
 app.use("/api/v1/articles", educationRoute);
 app.use("/api/v1/sessions", sessionRoute);
+app.use("/api/v1/sessionReview", sessionReviewRoute);
 
 //Mount Routes
 app.get("/", (req, res) => {
