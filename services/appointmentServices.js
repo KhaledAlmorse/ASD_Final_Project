@@ -26,6 +26,7 @@ exports.createAppointment = asyncHandler(async (req, res, next) => {
     const existingAppointment = await Appointment.findOne({
       doctorId,
       date: slot.date,
+      day: slot.day,
       time: slot.time,
     });
 
@@ -96,6 +97,8 @@ exports.updateAppointment = asyncHandler(async (req, res, next) => {
     );
   }
 
+  console.log(appointment.doctorId.toString());
+  console.log(req.doctor._id);
   if (appointment.doctorId.toString() !== req.doctor._id.toString()) {
     return next(new ApiError("Unauthorized doctor", 403));
   }

@@ -13,6 +13,7 @@ exports.createChildValidator = [
   check("birthday").notEmpty().withMessage("Birthday Required.."),
 
   check("gender").notEmpty().withMessage("Gender Required.."),
+  check("age").notEmpty().withMessage("Age Required.."),
 
   check("healthDetails").optional(),
 

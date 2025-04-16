@@ -6,7 +6,6 @@ const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const { cloudinaryConfig } = require("../utils/cloudinary");
 
-const User = require("../models/parentModel");
 const Parent = require("../models/parentModel");
 const Doctor = require("../models/doctorModel");
 
@@ -140,7 +139,7 @@ exports.protectForParent = asyncHandler(async (req, res, next) => {
     );
   }
   //2-verify token (no change happens ,expired token )
-  const decoded = jwt.verify(token, process.env.JWT_SCRET_KEY);
+  const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
 
   //3-check if user exsits
   const currentParent = await Parent.findById(decoded.userId);
@@ -227,6 +226,7 @@ exports.singupForDoctor = asyncHandler(async (req, res, next) => {
   await currentUser.save();
 
   const token = createToken(doctor._id);
+
   res.status(201).json({ data: doctor, token });
 });
 
@@ -271,15 +271,16 @@ exports.protectForDoctor = asyncHandler(async (req, res, next) => {
       new ApiError("you are not login, please login to access this route", 401)
     );
   }
+
   //2-verify token (no change happens ,expired token )
-  const decoded = jwt.verify(token, process.env.JWT_SCRET_KEY);
+  const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
 
   //3-check if user exsits
   const currentDoctor = await Doctor.findById(decoded.userId);
   if (!currentDoctor) {
     return next(
       new ApiError(
-        `The user that belong to this token does no longer exist`,
+        `This doctor account no longer exists. Please login again.`,
         404
       )
     );

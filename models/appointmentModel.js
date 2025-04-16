@@ -27,19 +27,19 @@ const appointmentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-appointmentSchema.pre(/^find/, function (next) {
-  this.populate({
-    path: "doctorId",
-    select: "parent",
-  });
-  next();
-});
-appointmentSchema.pre(/^find/, function (next) {
-  this.populate({
-    path: "parentId",
-    select: "userName email role",
-  });
-  next();
-});
+// appointmentSchema.pre(/^find/, function (next) {
+//   this.populate({
+//     path: "doctorId",
+//     select: "parent",
+//   });
+//   next();
+// });
+// appointmentSchema.pre(/^find/, function (next) {
+//   this.populate({
+//     path: "parentId",
+//     select: "userName email role",
+//   });
+//   next();
+// });
 
 module.exports = mongoose.model("Appointment", appointmentSchema);
