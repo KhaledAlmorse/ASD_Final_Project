@@ -1,10 +1,19 @@
 const { check } = require("express-validator");
 
 const validatorMiddlware = require("../../middlware/validatorMiddlware");
+const Pharmacy = require("../../models/pharmacyModel");
 
 exports.createPharmacyValidator = [
   check("p_owner").notEmpty().withMessage("Pharmacy Owner Required.."),
-  check("p_name").notEmpty().withMessage("Pharmacy Name Required.."),
+  check("p_name")
+    .notEmpty()
+    .withMessage("Pharmacy Name Required..")
+    .custom(async (val) => {
+      const pharmacy = await Pharmacy.findOne({ p_name: val });
+      if (pharmacy) {
+        throw new Error(`Please choice another name..`);
+      }
+    }),
   check("p_location").notEmpty().withMessage("Pharmacy Location Required.."),
   check("p_phone")
     .notEmpty()

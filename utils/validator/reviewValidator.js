@@ -68,11 +68,8 @@ exports.deleteReviewValidator = [
         throw new Error(`There is no Review For this id: ${val}`);
       }
       const parent = await Parent.findById(req.parent._id);
-      const user_parent = await User.findById(parent.user);
 
-      console.log(user_parent.role);
-
-      if (user_parent.role === "parent") {
+      if (parent.role === "parent") {
         if (review.parent._id.toString() !== req.parent._id.toString()) {
           throw new Error("You are not allow to perform this action");
         }

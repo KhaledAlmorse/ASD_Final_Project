@@ -28,7 +28,7 @@ exports.createReview = asyncHandler(async (req, res) => {
   const review = await Review.create({
     title: req.body.title,
     ratings: req.body.ratings,
-    parent: req.parent,
+    parent: req.parent._id,
     doctor: req.body.doctor,
   });
 

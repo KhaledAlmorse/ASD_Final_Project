@@ -5,8 +5,6 @@ const express = require("express");
 const dotenv = require("dotenv");
 dotenv.config({ path: "config.env" });
 
-console.log("SECRET FROM ENV:", process.env.JWT_SECRET_KEY);
-
 const morgan = require("morgan");
 const cors = require("cors");
 

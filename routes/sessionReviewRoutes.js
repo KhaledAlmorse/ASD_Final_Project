@@ -6,12 +6,9 @@ const {
   removeReviewFromSession,
 } = require("../services/sessionReviewServices");
 
-// const {
-//   createReviewValidator,
-//   getReviewValidator,
-//   updateReviewValidator,
-//   deleteReviewValidator,
-// } = require("../utils/validator/reviewValidator");
+const {
+  createReviewSessionValidator,
+} = require("../utils/validator/reviewSessionValidator");
 
 const AuthServices = require("../services/authServices");
 
@@ -24,7 +21,7 @@ router.use(
 
 router
   .route("/:sessionId")
-  .post(addReviewToSession)
+  .post(createReviewSessionValidator, addReviewToSession)
   .get(getAllReviewOnSpecificSession)
   .delete(removeReviewFromSession);
 

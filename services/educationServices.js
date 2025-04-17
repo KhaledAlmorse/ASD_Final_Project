@@ -4,6 +4,7 @@ const multer = require("multer");
 const ApiError = require("../utils/apiError");
 const factory = require("./handlersFactory");
 const Education = require("../models/educationModel");
+const Parent = require("../models/parentModel");
 const { cloudinaryConfig } = require("../utils/cloudinary");
 
 //*1- DiskStorage engine
@@ -42,7 +43,25 @@ exports.uploadToCaloud = asyncHandler(async (req, res, next) => {
  * @route   POST /api/v1/articles
  * @access  Private (admin/doctor/etc.)
  */
-exports.createArticle = factory.createOne(Education);
+exports.createArticle = asyncHandler(async (req, res, next) => {
+  const parent = await Parent.findById(req.parent._id);
+  if (!parent) {
+    return next(
+      new ApiError(
+        `The Articles must belong to valid Parent id ${req.parent._id}`,
+        404
+      )
+    );
+  }
+  const articles = await Education.create({
+    title: req.body.title,
+    info: req.body.info,
+    creator: req.parent._id,
+    image: req.body.image,
+  });
+
+  res.status(200).json({ data: articles });
+});
 
 /**
  * @desc    Get all Articles
