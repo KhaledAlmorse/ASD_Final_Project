@@ -178,7 +178,10 @@ exports.protectForParent = asyncHandler(async (req, res, next) => {
 //* For Pdf
 const multerStorageForPdf = multer.diskStorage({});
 const multerFilterForPdf = function (req, file, cb) {
-  if (file.mimetype === "application/pdf") {
+  if (
+    file.mimetype === "application/pdf" ||
+    file.mimetype === "application/octet-stream"
+  ) {
     cb(null, true);
   } else {
     cb(new ApiError(`Only PDF files are allowed`, 400), false);
