@@ -1,0 +1,44 @@
+const express = require("express");
+const router = express.Router();
+
+const {
+  uploadCharityLogo,
+  uploadToCaloud,
+  createCharity,
+  getAllCharities,
+  getSpecificCharity,
+  updateSpecificCharity,
+  deleteSpecificCharity,
+} = require("../services/charityServices");
+
+const {
+  createCharityValidator,
+  getCharityValidator,
+  updateCharityValidator,
+  deleteCharityValidator,
+} = require("../utils/validator/charityValidator");
+
+// Create & Get All
+router
+  .route("/")
+  .post(
+    uploadCharityLogo,
+    uploadToCaloud,
+    createCharityValidator,
+    createCharity
+  )
+  .get(getAllCharities);
+
+// Get - Update - Delete by ID
+router
+  .route("/:id")
+  .get(getCharityValidator, getSpecificCharity)
+  .put(
+    uploadCharityLogo,
+    uploadToCaloud,
+    updateCharityValidator,
+    updateSpecificCharity
+  )
+  .delete(deleteCharityValidator, deleteSpecificCharity);
+
+module.exports = router;
