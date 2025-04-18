@@ -18,7 +18,13 @@ const {
   deleteCharityValidator,
 } = require("../utils/validator/charityValidator");
 
-// Create & Get All
+const AuthServices = require("../services/authServices");
+
+router.use(
+  AuthServices.protectForParent,
+  AuthServices.allowedToParent("parent")
+);
+
 router
   .route("/")
   .post(
@@ -29,7 +35,6 @@ router
   )
   .get(getAllCharities);
 
-// Get - Update - Delete by ID
 router
   .route("/:id")
   .get(getCharityValidator, getSpecificCharity)
