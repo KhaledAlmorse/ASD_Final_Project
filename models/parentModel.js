@@ -33,10 +33,10 @@ const parentSchema = new mongoose.Schema(
       required: [true, "Parent Address  required."],
     },
 
-    // gender: {
-    //   type: String,
-    //   required: [true, "Parent gender required.."],
-    // },
+    gender: {
+      type: String,
+      required: [true, "Parent gender required.."],
+    },
 
     active: {
       type: Boolean,
