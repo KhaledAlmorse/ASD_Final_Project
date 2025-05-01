@@ -64,9 +64,9 @@ app.use("/api/v1/charities", charityRoute);
 app.use("/api/v1/ai", aiRoute);
 
 //* Mount Routes
-// app.get("/", (req, res) => {
-//   res.send("<h1>صلي علي النبي </h1>");
-// });
+app.get("/", (req, res) => {
+  res.send("<h1>صلي علي النبي </h1>");
+});
 
 app.all("*", (req, res, next) => {
   next(new ApiError(`can't find this route: ${req.originalUrl}`, 400));
