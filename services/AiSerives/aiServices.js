@@ -283,15 +283,19 @@ exports.checkRelevanceDegree = asyncHandler(async (req, res, next) => {
   if (!resp.data.relevance) {
     return next(new ApiError(`The answer should relevance`, 404));
   }
-
   req.checkData = resp.data;
+  req.index = index;
+  req.answer = answer;
   next();
 });
 
 //*--------------------------------------------------------------------
 
 exports.processAnswerDegree = asyncHandler(async (req, res, next) => {
-  let { index, answer } = req.body;
+  // let { index, answer } = req.body;
+
+  let index = req.index;
+  let answer = req.answer;
 
   const processData = await axios.post(`${FASTAPI_URL}/process_degree_answer`, {
     question_index: index,
