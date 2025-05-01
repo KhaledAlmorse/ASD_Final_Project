@@ -3,13 +3,13 @@ const {
   getQustion,
   checkRelevance,
   processAnswer,
-  finalPredication,
+  finalPrediction,
   getQustionDegree,
   checkRelevanceDegree,
   processAnswerDegree,
   getAudio,
   uploadAudio,
-  finalPredicationDegree,
+  finalPredictionDegree,
   saveChatWithAI,
   getChatHistory,
 } = require("../../services/AiSerives/aiServices");
@@ -37,7 +37,7 @@ router.route("/get_question/:index").get(getQustion);
 
 router
   .route("/finalPredication")
-  .post(uploadAudio, checkRelevance, processAnswer, finalPredication);
+  .post(uploadAudio, checkRelevance, processAnswer, finalPrediction);
 
 //*----------------------------------------------------------
 //* autism degree predication
@@ -50,7 +50,7 @@ router
     uploadAudio,
     checkRelevanceDegree,
     processAnswerDegree,
-    finalPredicationDegree
+    finalPredictionDegree
   );
 
 //*----------------------------------------------------------

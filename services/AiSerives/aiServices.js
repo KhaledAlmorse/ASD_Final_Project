@@ -63,7 +63,7 @@ exports.getQustion = asyncHandler(async (req, res, next) => {
 });
 
 //---------------------------------------------
-// * Check Relevance
+// [1] Check Relevance of Answer (text or audio)
 exports.checkRelevance = asyncHandler(async (req, res, next) => {
   let { index, answer } = req.body;
 
@@ -83,21 +83,18 @@ exports.checkRelevance = asyncHandler(async (req, res, next) => {
     if (!data) {
       return next(new ApiError("Failed to transcribe audio", 500));
     }
+
     answer = data.transcribed_text;
   }
 
-  //2- لو مفيش اجابة نصية ولا صوتية
   if (!answer) {
     return next(new ApiError("Answer text or audio must be provided", 400));
   }
 
-  const question = await Question.findOne({
-    type: "screening",
-    index,
-  });
+  const question = await Question.findOne({ type: "screening", index });
 
   if (!question) {
-    return next(new ApiError(`Question not found`, 404));
+    return next(new ApiError("Question not found", 404));
   }
 
   const existingAnswer = await Answer.findOne({
@@ -120,20 +117,20 @@ exports.checkRelevance = asyncHandler(async (req, res, next) => {
   });
 
   if (!resp.data.relevance) {
-    return next(new ApiError(`The answer should relevance`, 404));
+    return next(
+      new ApiError("The answer is not relevant to the question.", 422)
+    );
   }
 
   req.checkData = resp.data;
-
-  // res.status(200).json(resp.data);
+  req.body.answer = answer;
 
   next();
 });
 
-//---------------------------------------------
-
+// [2] Process Answer and Save to DB
 exports.processAnswer = asyncHandler(async (req, res, next) => {
-  let { index, answer } = req.body;
+  const { index, answer } = req.body;
 
   const processData = await axios.post(`${FASTAPI_URL}/process_answer`, {
     index,
@@ -147,7 +144,7 @@ exports.processAnswer = asyncHandler(async (req, res, next) => {
     questionIndex: index,
     answerText: answer,
     relevance: req.checkData.relevance,
-    mappedResponse: mappedResponse,
+    mappedResponse,
     type: "screening",
   });
 
@@ -156,30 +153,28 @@ exports.processAnswer = asyncHandler(async (req, res, next) => {
   const totalQuestions = await Question.countDocuments({ type: "screening" });
   const answeredQuestions = await Answer.countDocuments({
     parentId: req.parent._id,
+    type: "screening",
   });
 
-  let answersData = [];
-
-  if (totalQuestions === answeredQuestions) {
-    const answers = await Answer.find({ parentId: req.parent._id }).select(
-      "mappedResponse"
-    );
-    answersData = answers.map((a) => Number(a.mappedResponse));
-  } else {
-    res.json({
-      message:
-        "Waiting for all answers to be provided before final prediction.",
+  if (totalQuestions !== answeredQuestions) {
+    return res.json({
+      message: "Waiting for all answers before final prediction.",
     });
-    return;
   }
+
+  const allAnswers = await Answer.find({
+    parentId: req.parent._id,
+    type: "screening",
+  }).select("mappedResponse");
+
+  const answersData = allAnswers.map((a) => Number(a.mappedResponse));
 
   req.answersData = answersData;
   next();
-
-  // console.log(req.checkData.relevance);
 });
 
-exports.finalPredication = asyncHandler(async (req, res, next) => {
+// [3] Make Final Prediction
+exports.finalPrediction = asyncHandler(async (req, res, next) => {
   const prediction = await axios.post(`${FASTAPI_URL}/final_prediction`, {
     answers: req.answersData,
   });
@@ -187,7 +182,6 @@ exports.finalPredication = asyncHandler(async (req, res, next) => {
   const child = await Child.findOne({ parent: req.parent._id });
 
   child.autism_level = prediction.data.autism_prediction;
-
   await child.save();
 
   const predDoc = new Prediction({
@@ -224,7 +218,7 @@ exports.getQustionDegree = asyncHandler(async (req, res, next) => {
 
 //*--------------------------------------------------------------------
 
-// * Check Relevance
+// * Check Relevance for Degree Questions
 exports.checkRelevanceDegree = asyncHandler(async (req, res, next) => {
   let { index, answer } = req.body;
 
@@ -236,29 +230,24 @@ exports.checkRelevanceDegree = asyncHandler(async (req, res, next) => {
     });
 
     const { data } = await axios.post(`${FASTAPI_URL}/transcribe_audio`, form, {
-      headers: {
-        ...form.getHeaders(),
-      },
+      headers: form.getHeaders(),
     });
 
     if (!data) {
       return next(new ApiError("Failed to transcribe audio", 500));
     }
+
     answer = data.transcribed_text;
   }
 
-  //2-
   if (!answer) {
     return next(new ApiError("Answer text or audio must be provided", 400));
   }
 
-  const question = await QuestionDegree.findOne({
-    type: "degree",
-    index,
-  });
+  const question = await QuestionDegree.findOne({ type: "degree", index });
 
   if (!question) {
-    return next(new ApiError(`Question not found`, 404));
+    return next(new ApiError("Question not found", 404));
   }
 
   const existingAnswer = await AnswerDegree.findOne({
@@ -281,35 +270,31 @@ exports.checkRelevanceDegree = asyncHandler(async (req, res, next) => {
   });
 
   if (!resp.data.relevance) {
-    return next(new ApiError(`The answer should relevance`, 404));
+    return next(new ApiError("The answer is not relevant", 404));
   }
+
   req.checkData = resp.data;
   req.index = index;
   req.answer = answer;
   next();
 });
 
-//*--------------------------------------------------------------------
-
+// * Process Answer for Degree Questions
 exports.processAnswerDegree = asyncHandler(async (req, res, next) => {
-  // let { index, answer } = req.body;
+  const index = req.index;
+  const answer = req.answer;
 
-  let index = req.index;
-  let answer = req.answer;
-
-  const processData = await axios.post(`${FASTAPI_URL}/process_degree_answer`, {
+  const { data } = await axios.post(`${FASTAPI_URL}/process_degree_answer`, {
     question_index: index,
     answer,
   });
-
-  const mappedResponse = processData.data.mapped_value;
 
   const answerDoc = new AnswerDegree({
     parentId: req.parent._id,
     questionIndex: index,
     answerText: answer,
     relevance: req.checkData.relevance,
-    mappedResponse: mappedResponse,
+    mappedResponse: data.mapped_value,
     type: "degree",
   });
 
@@ -322,48 +307,42 @@ exports.processAnswerDegree = asyncHandler(async (req, res, next) => {
     parentId: req.parent._id,
   });
 
-  let answersData = [];
-
-  if (totalQuestions === answeredQuestions) {
-    const answers = await AnswerDegree.find({
-      parentId: req.parent._id,
-    }).select("mappedResponse");
-    answersData = answers.map((a) => a.mappedResponse);
-  } else {
-    res.json({
+  if (totalQuestions !== answeredQuestions) {
+    return res.json({
       message:
         "Waiting for all answers to be provided before final prediction.",
     });
-    return;
   }
 
-  req.answersData = answersData;
+  const allAnswers = await AnswerDegree.find({
+    parentId: req.parent._id,
+  }).select("mappedResponse");
+
+  req.answersData = allAnswers.map((a) => a.mappedResponse);
   next();
 });
 
-exports.finalPredicationDegree = asyncHandler(async (req, res, next) => {
-  const resp = await axios.post(`${FASTAPI_URL}/final_degree_prediction`, {
+// * Final Prediction for Degree Level
+exports.finalPredictionDegree = asyncHandler(async (req, res, next) => {
+  const { data } = await axios.post(`${FASTAPI_URL}/final_degree_prediction`, {
     mapped_responses: req.answersData,
   });
 
   const child = await Child.findOne({ parent: req.parent._id });
-
-  child.degree_level = resp.data.degree_prediction;
-
+  child.degree_level = data.degree_prediction;
   await child.save();
 
   const prediction = new Prediction({
     parentId: req.parent._id,
     type: "degree",
     inputs: req.answersData,
-    output: resp.data,
+    output: data,
   });
 
   await prediction.save();
 
-  res.json(resp.data);
+  res.json(data);
 });
-
 //*--------------------------------------------------------------------
 
 exports.getAudio = asyncHandler(async (req, res, next) => {
