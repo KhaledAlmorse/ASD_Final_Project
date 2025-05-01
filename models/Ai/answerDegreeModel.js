@@ -3,14 +3,13 @@ const mongoose = require("mongoose");
 const answerDegreeSchema = new mongoose.Schema(
   {
     parentId: {
-      type: mongoose.Types.ObjectId,
+      type: mongoose.Schema.ObjectId,
       ref: "Parent",
       required: true,
     },
     questionIndex: {
       type: Number,
       required: true,
-      unique: true,
     },
     answerText: {
       type: String,
@@ -31,5 +30,7 @@ const answerDegreeSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+answerDegreeSchema.index({ parentId: 1, questionIndex: 1 }, { unique: true });
 
 module.exports = mongoose.model("AnswerDegree", answerDegreeSchema);

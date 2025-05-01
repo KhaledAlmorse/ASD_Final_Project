@@ -7,7 +7,7 @@ const { v4: uuidv4 } = require("uuid");
 
 const ApiError = require("../../utils/apiError");
 const Question = require("../../models/Ai/questionModel1");
-const QuestionDegree = require("../../models/Ai/questionDegreeModel1 ");
+const QuestionDegree = require("../../models/Ai/questionDegreeModel1");
 const Answer = require("../../models/Ai/answerModel");
 const AnswerDegree = require("../../models/Ai/answerDegreeModel");
 const Prediction = require("../../models/Ai/predictionModel");
@@ -274,15 +274,14 @@ exports.checkRelevanceDegree = asyncHandler(async (req, res, next) => {
   }
 
   req.checkData = resp.data;
-  req.index = index;
-  req.answer = answer;
+  req.body.answer = answer;
+
   next();
 });
 
 // * Process Answer for Degree Questions
 exports.processAnswerDegree = asyncHandler(async (req, res, next) => {
-  const index = req.index;
-  const answer = req.answer;
+  let { index, answer } = req.body;
 
   const { data } = await axios.post(`${FASTAPI_URL}/process_degree_answer`, {
     question_index: index,
@@ -318,7 +317,9 @@ exports.processAnswerDegree = asyncHandler(async (req, res, next) => {
     parentId: req.parent._id,
   }).select("mappedResponse");
 
-  req.answersData = allAnswers.map((a) => a.mappedResponse);
+  let answersData = allAnswers.map((a) => a.mappedResponse);
+
+  req.answersData = answersData;
   next();
 });
 

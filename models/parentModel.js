@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+const { v4: uuidv4 } = require("uuid");
 
 const parentSchema = new mongoose.Schema(
   {
@@ -67,7 +68,8 @@ const parentSchema = new mongoose.Schema(
     },
     session_id: {
       type: String,
-      unique: true,
+      // unique: true,
+      sparse: true,
     },
   },
   { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
@@ -80,10 +82,14 @@ parentSchema.virtual("childs", {
 });
 
 parentSchema.pre("save", async function (next) {
+  if (!this.session_id) {
+    this.session_id = uuidv4(); // توليد session_id فريد باستخدام uuid
+  }
+
   if (!this.isModified("password")) return next();
-  //* hash user password
+
+  // هاش للباسورد
   this.password = await bcrypt.hash(this.password, 12);
   next();
 });
-
 module.exports = mongoose.model("Parent", parentSchema);
