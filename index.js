@@ -24,7 +24,10 @@ const medicanRoute = require("./routes/medicanRoutes ");
 const educationRoute = require("./routes/educationRouter");
 const sessionRoute = require("./routes/sessionRoutes");
 const sessionReviewRoute = require("./routes/sessionReviewRoutes");
-const charityRoute = require('./routes/charityRoutes');
+const charityRoute = require("./routes/charityRoutes");
+//*------
+const aiRoute = require("./routes/AiRoutes/aiRoutes");
+
 //* DB Connection
 dbConnection();
 
@@ -56,11 +59,14 @@ app.use("/api/v1/medican", medicanRoute);
 app.use("/api/v1/articles", educationRoute);
 app.use("/api/v1/sessions", sessionRoute);
 app.use("/api/v1/sessionReview", sessionReviewRoute);
-app.use('/api/v1/charities', charityRoute);
-//Mount Routes
-app.get("/", (req, res) => {
-  res.send("<h1>صلي علي النبي </h1>");
-});
+app.use("/api/v1/charities", charityRoute);
+//*-------
+app.use("/api/v1/ai", aiRoute);
+
+//* Mount Routes
+// app.get("/", (req, res) => {
+//   res.send("<h1>صلي علي النبي </h1>");
+// });
 
 app.all("*", (req, res, next) => {
   next(new ApiError(`can't find this route: ${req.originalUrl}`, 400));

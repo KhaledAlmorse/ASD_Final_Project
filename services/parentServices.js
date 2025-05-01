@@ -146,6 +146,7 @@ exports.updateLoggedParentData = asyncHandler(async (req, res, next) => {
       userName: req.body.userName,
       phone: req.body.phone,
       email: req.body.email,
+      gender: req.body.gender,
       age: req.body.age,
       address: req.body.address,
     },

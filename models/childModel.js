@@ -21,10 +21,10 @@ const childSchema = new mongoose.Schema(
       required: [true, "Child Birthday is required."],
     },
 
-    age: {
-      type: String,
-      required: [true, "Child Age is required."],
-    },
+    // age: {
+    //   type: String,
+    //   required: [true, "Child Age is required."],
+    // },
 
     gender: {
       type: String,
@@ -37,6 +37,7 @@ const childSchema = new mongoose.Schema(
     },
 
     autism_level: String,
+    degree_level: String,
 
     image: String,
   },

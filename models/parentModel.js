@@ -11,27 +11,32 @@ const parentSchema = new mongoose.Schema(
 
     email: {
       type: String,
-      required: [true, "Email is required.."],
+      required: [true, "Parent Email is required.."],
       lowercase: true,
     },
 
     password: {
       type: String,
-      requird: [true, "Password is required.."],
+      requird: [true, "Parent Password is required.."],
     },
 
     age: {
       type: Number,
-      requird: [true, "Age is required.."],
+      requird: [true, "Parent Age  required.."],
     },
     phone: {
       type: String,
-      requird: [true, "Phone is required.."],
+      requird: [true, "Parent Phone  required.."],
     },
     address: {
       type: String,
-      required: [true, "Address is required."],
+      required: [true, "Parent Address  required."],
     },
+
+    // gender: {
+    //   type: String,
+    //   required: [true, "Parent gender required.."],
+    // },
 
     active: {
       type: Boolean,
@@ -64,6 +69,10 @@ const parentSchema = new mongoose.Schema(
     numOfChild: {
       type: Number,
       default: 0,
+    },
+    session_id: {
+      type: String,
+      unique: true,
     },
   },
   { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }

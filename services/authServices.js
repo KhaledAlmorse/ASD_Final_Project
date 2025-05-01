@@ -405,24 +405,34 @@ exports.verifyPasswordResetCode = asyncHandler(async (req, res, next) => {
 
   res.status(200).json({ message: "Verify Success.." });
 });
-
 /**
  * Reset Password
- * @router Post /api/v1/auth/resetPasseword
- * @access public/parent
+ * @router POST /api/v1/auth/resetPassword
+ * @access Public/Parent
  */
 exports.resetPasseword = asyncHandler(async (req, res, next) => {
-  //*1-find user based on email in body
-  const parent = await Parent.findOne({ email: req.body.email });
-  if (!parent) {
+  const { newPassword, confirmPassword } = req.body;
+
+  if (!newPassword || !confirmPassword) {
     return next(
-      new ApiError(`There is no parent for this email: ${req.body.email}`, 404)
+      new ApiError("New password and confirmation are required", 400)
     );
   }
-  if (!parent.passwordResetVerfied) {
-    return next(new ApiError(`Reset code not verified`, 400));
+
+  if (newPassword !== confirmPassword) {
+    return next(new ApiError("Passwords do not match", 400));
   }
-  parent.password = req.body.newPassword;
+
+  const parent = await Parent.findOne({
+    passwordResetVerfied: true,
+    passwordResetExpire: { $gt: Date.now() },
+  });
+
+  if (!parent) {
+    return next(new ApiError("Reset code is not verified or has expired", 400));
+  }
+
+  parent.password = newPassword;
   parent.passwordResetCode = undefined;
   parent.passwordResetExpire = undefined;
   parent.passwordResetVerfied = undefined;
@@ -431,5 +441,8 @@ exports.resetPasseword = asyncHandler(async (req, res, next) => {
 
   const token = createToken(parent._id);
 
-  res.status(200).json({ message: "Reset Code Succsesfully...", token });
+  res.status(200).json({
+    message: "Password has been successfully reset",
+    token,
+  });
 });
