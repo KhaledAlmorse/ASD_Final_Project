@@ -161,21 +161,21 @@ exports.updateLoggedDoctorData = asyncHandler(async (req, res, next) => {
     return next(new ApiError("Parent not found..", 404));
   }
 
-  doctor.speciailization = req.body.speciailization;
-  doctor.qualifications = req.body.qualifications;
-  doctor.medicalLicense = req.body.medicalLicense;
-
+  doctor.speciailization = req.body.speciailization ?? doctor.speciailization;
+  doctor.qualifications = req.body.qualifications ?? doctor.qualifications;
+  doctor.medicalLicense = req.body.medicalLicense ?? doctor.medicalLicense;
   await doctor.save();
 
   const parent = await Parent.findById(doctor.parent);
   if (!parent) {
     return next(new ApiError("Parent not found..", 404));
   }
-  parent.userName = req.body.userName;
-  parent.email = req.body.email;
-  parent.phone = req.body.phone;
-  parent.age = req.body.age;
-  parent.address = req.body.address;
+  parent.userName = req.body.userName ?? parent.userName;
+  parent.email = req.body.email ?? parent.email;
+  parent.phone = req.body.phone ?? parent.phone;
+  parent.age = req.body.age ?? parent.age;
+  parent.address = req.body.address ?? parent.address;
+  parent.image = req.body.image ?? parent.image;
 
   await parent.save();
 
