@@ -71,3 +71,14 @@ exports.updateSpecificChild = factory.updateOne(Child);
  */
 
 exports.deleteSpecificChild = factory.deleteOne(Child);
+
+/**
+ * Delete All Child
+ * @router delete /api/v1/Childs
+ * @access private/Child
+ */
+
+exports.deleteAllChild = asyncHandler(async (req, res, next) => {
+  await Child.deleteMany();
+  res.status(200).json({ message: "Childs deleted successfully" });
+});

@@ -8,6 +8,7 @@ const {
   updateSpecificChild,
   setParentIdToBody,
   createFilterObj,
+  deleteAllChild,
 } = require("../services/childServices");
 
 const {
@@ -31,7 +32,8 @@ router
     createChildValidator,
     createChild
   )
-  .get(createFilterObj, getAllChilds);
+  .get(createFilterObj, getAllChilds)
+  .delete(deleteAllChild);
 router
   .route("/:id")
   .get(getChildValidator, getSpecificChild)
