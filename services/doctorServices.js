@@ -164,6 +164,8 @@ exports.updateLoggedDoctorData = asyncHandler(async (req, res, next) => {
   doctor.speciailization = req.body.speciailization ?? doctor.speciailization;
   doctor.qualifications = req.body.qualifications ?? doctor.qualifications;
   doctor.medicalLicense = req.body.medicalLicense ?? doctor.medicalLicense;
+  doctor.image = req.body.image ?? doctor.image;
+
   await doctor.save();
 
   const parent = await Parent.findById(doctor.parent);
@@ -175,7 +177,6 @@ exports.updateLoggedDoctorData = asyncHandler(async (req, res, next) => {
   parent.phone = req.body.phone ?? parent.phone;
   parent.age = req.body.age ?? parent.age;
   parent.address = req.body.address ?? parent.address;
-  parent.image = req.body.image ?? parent.image;
 
   await parent.save();
 

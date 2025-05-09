@@ -43,6 +43,7 @@ const doctorSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    image: String,
   },
   { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
