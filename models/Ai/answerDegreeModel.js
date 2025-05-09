@@ -27,6 +27,7 @@ const answerDegreeSchema = new mongoose.Schema(
       enum: ["screening", "degree"],
       required: true,
     },
+    testSessionId: String,
   },
   { timestamps: true }
 );

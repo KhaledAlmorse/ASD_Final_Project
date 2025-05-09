@@ -13,6 +13,7 @@ const AnswerDegree = require("../../models/Ai/answerDegreeModel");
 const Prediction = require("../../models/Ai/predictionModel");
 const chatSession = require("../../models/Ai/chatSessionModel");
 const Child = require("../../models/childModel");
+const Parent = require("../../models/parentModel");
 
 const multerStorage = multer.memoryStorage();
 
@@ -97,19 +98,19 @@ exports.checkRelevance = asyncHandler(async (req, res, next) => {
     return next(new ApiError("Question not found", 404));
   }
 
-  const existingAnswer = await Answer.findOne({
-    parentId: req.parent._id,
-    questionIndex: index,
-  });
+  // const existingAnswer = await Answer.findOne({
+  //   parentId: req.parent._id,
+  //   questionIndex: index,
+  // });
 
-  if (existingAnswer) {
-    return next(
-      new ApiError(
-        "An answer has already been submitted for this question.",
-        400
-      )
-    );
-  }
+  // if (existingAnswer) {
+  //   return next(
+  //     new ApiError(
+  //       "An answer has already been submitted for this question.",
+  //       400
+  //     )
+  //   );
+  // }
 
   const resp = await axios.post(`${FASTAPI_URL}/check_relevance`, {
     question: question.text,
@@ -138,6 +139,7 @@ exports.processAnswer = asyncHandler(async (req, res, next) => {
   });
 
   const mappedResponse = processData.data.processed_value;
+  console.log(mappedResponse);
 
   const answerDoc = new Answer({
     parentId: req.parent._id,
@@ -175,6 +177,8 @@ exports.processAnswer = asyncHandler(async (req, res, next) => {
 
 // [3] Make Final Prediction
 exports.finalPrediction = asyncHandler(async (req, res, next) => {
+  console.log(req.answersData);
+
   const prediction = await axios.post(`${FASTAPI_URL}/final_prediction`, {
     answers: req.answersData,
   });
@@ -222,6 +226,7 @@ exports.getQustionDegree = asyncHandler(async (req, res, next) => {
 exports.checkRelevanceDegree = asyncHandler(async (req, res, next) => {
   let { index, answer } = req.body;
 
+  // If no answer text and audio file exists, transcribe audio
   if (!answer && req.file) {
     const form = new FormData();
     form.append("audio", req.file.buffer, {
@@ -244,26 +249,14 @@ exports.checkRelevanceDegree = asyncHandler(async (req, res, next) => {
     return next(new ApiError("Answer text or audio must be provided", 400));
   }
 
+  // Find the question from the database
   const question = await QuestionDegree.findOne({ type: "degree", index });
 
   if (!question) {
     return next(new ApiError("Question not found", 404));
   }
 
-  const existingAnswer = await AnswerDegree.findOne({
-    parentId: req.parent._id,
-    questionIndex: index,
-  });
-
-  if (existingAnswer) {
-    return next(
-      new ApiError(
-        "An answer has already been submitted for this question.",
-        400
-      )
-    );
-  }
-
+  // Send question and answer to FastAPI to check relevance
   const resp = await axios.post(`${FASTAPI_URL}/check_relevance_degree`, {
     question: question.text,
     answer,
@@ -273,6 +266,7 @@ exports.checkRelevanceDegree = asyncHandler(async (req, res, next) => {
     return next(new ApiError("The answer is not relevant", 404));
   }
 
+  // Attach data for next middleware
   req.checkData = resp.data;
   req.body.answer = answer;
 
@@ -281,27 +275,36 @@ exports.checkRelevanceDegree = asyncHandler(async (req, res, next) => {
 
 // * Process Answer for Degree Questions
 exports.processAnswerDegree = asyncHandler(async (req, res, next) => {
-  let { index, answer } = req.body;
+  const { index, answer } = req.body;
 
   const { data } = await axios.post(`${FASTAPI_URL}/process_degree_answer`, {
     question_index: index,
     answer,
   });
 
-  const answerDoc = new AnswerDegree({
-    parentId: req.parent._id,
-    questionIndex: index,
-    answerText: answer,
-    relevance: req.checkData.relevance,
-    mappedResponse: data.mapped_value,
-    type: "degree",
-  });
+  const mappedResponse = data.mapped_value;
 
-  await answerDoc.save();
+  const updatedAnswer = await AnswerDegree.findOneAndUpdate(
+    {
+      parentId: req.parent._id,
+      questionIndex: index,
+    },
+    {
+      answerText: answer,
+      relevance: req.checkData?.relevance,
+      mappedResponse,
+      type: "degree",
+    },
+    {
+      // upsert: true, // Insert if not found
+      new: true, // Return the new document
+    }
+  );
 
   const totalQuestions = await QuestionDegree.countDocuments({
     type: "degree",
   });
+
   const answeredQuestions = await AnswerDegree.countDocuments({
     parentId: req.parent._id,
   });
@@ -317,7 +320,7 @@ exports.processAnswerDegree = asyncHandler(async (req, res, next) => {
     parentId: req.parent._id,
   }).select("mappedResponse");
 
-  let answersData = allAnswers.map((a) => a.mappedResponse);
+  const answersData = allAnswers.map((a) => a.mappedResponse);
 
   req.answersData = answersData;
   next();
@@ -325,6 +328,18 @@ exports.processAnswerDegree = asyncHandler(async (req, res, next) => {
 
 // * Final Prediction for Degree Level
 exports.finalPredictionDegree = asyncHandler(async (req, res, next) => {
+  const existingPrediction = await Prediction.findOne({
+    parentId: req.parent._id,
+    type: "degree",
+  });
+
+  if (existingPrediction) {
+    return res.status(400).json({
+      message: "You have already submitted a degree prediction.",
+      prediction: existingPrediction.output,
+    });
+  }
+
   const { data } = await axios.post(`${FASTAPI_URL}/final_degree_prediction`, {
     mapped_responses: req.answersData,
   });
@@ -342,8 +357,45 @@ exports.finalPredictionDegree = asyncHandler(async (req, res, next) => {
 
   await prediction.save();
 
-  res.json(data);
+  res.json({
+    message: "Final prediction done.",
+    prediction: data,
+  });
 });
+
+//*--------------------------------------------------------------------
+//* get History of specific parent for autism and degree predication
+
+exports.getAustesmHistory = asyncHandler(async (req, res, next) => {
+  const parentId = req.parent._id;
+  const prediction = await Prediction.find({
+    parentId,
+    type: "autism",
+  });
+  if (!prediction) {
+    return next(
+      new ApiError(`There is no predication for this Parent ${req.parent._id}`)
+    );
+  }
+
+  res.status(200).json({ status: "Sucess", data: prediction });
+});
+
+exports.getDegreeHistory = asyncHandler(async (req, res, next) => {
+  const parentId = req.parent._id;
+  const prediction = await Prediction.find({
+    parentId,
+    type: "degree",
+  });
+  if (!prediction) {
+    return next(
+      new ApiError(`There is no predication for this Parent ${req.parent._id}`)
+    );
+  }
+
+  res.status(200).json({ status: "Sucess", data: prediction });
+});
+
 //*--------------------------------------------------------------------
 
 exports.getAudio = asyncHandler(async (req, res, next) => {

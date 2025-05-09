@@ -2,21 +2,19 @@ const express = require("express");
 
 const {
   singupForParent,
-  loginForparent,
   forgotPassword,
   verifyPasswordResetCode,
   resetPasseword,
   verifyEmailResetCode,
   protectForParent,
   singupForDoctor,
-  loginForDoctor,
   pdfName,
   uploadDoctorMedicalLicense,
+  login,
 } = require("../services/authServices");
 
 const {
   singupForParentValidator,
-  loginForParentValidator,
   singupForDoctorValidator,
 } = require("../utils/validator/authValidator");
 
@@ -26,7 +24,6 @@ router
   .route("/singupForParent")
   .post(singupForParentValidator, singupForParent);
 router.route("/verifyemail").post(verifyEmailResetCode);
-router.route("/loginForParent").post(loginForParentValidator, loginForparent);
 router.route("/forgotPassword").post(forgotPassword);
 router.route("/verifyPassword").post(verifyPasswordResetCode);
 router.route("/resetPasseword").post(resetPasseword);
@@ -41,6 +38,6 @@ router
     singupForDoctorValidator,
     singupForDoctor
   );
-router.route("/loginForDoctor").post(loginForDoctor);
+router.route("/login").post(login);
 
 module.exports = router;

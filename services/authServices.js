@@ -96,33 +96,6 @@ exports.verifyEmailResetCode = asyncHandler(async (req, res, next) => {
   res.status(200).json({ message: "Verify Success.." });
 });
 
-/**
- * Login For User
- * @router Post /api/v1/auth/login
- * @access public/parent
- */
-exports.loginForparent = asyncHandler(async (req, res, next) => {
-  const parent = await Parent.findOne({ email: req.body.email });
-
-  if (!parent || !(await bcrypt.compare(req.body.password, parent.password))) {
-    return next(new ApiError(`Incorrect Email or Password`, 401));
-  }
-  if (!parent.emailResetVerfied) {
-    return next(
-      new ApiError(`Your are not verify your account, please try again`, 404)
-    );
-  }
-
-  // user.emailResetCode = undefined;
-  // user.emailResetExpire = undefined;
-  // user.emailResetVerfied = undefined;
-  // await user.save();
-
-  const token = createToken(parent._id);
-
-  res.status(200).json({ data: parent, token });
-});
-
 //*
 exports.protectForParent = asyncHandler(async (req, res, next) => {
   //1-check if token exist , if exist get it
@@ -234,30 +207,38 @@ exports.singupForDoctor = asyncHandler(async (req, res, next) => {
 });
 
 /**
- * Login For Doctor
- * @router Post /api/v1/auth/loginForDoctor
- * @access public/Doctor
+ * Login
+ * @router Post /api/v1/auth/login
+ * @access public/Doctor/parent
  */
+exports.login = asyncHandler(async (req, res, next) => {
+  const { email, password } = req.body;
 
-exports.loginForDoctor = asyncHandler(async (req, res, next) => {
-  const currentParent = await Parent.findOne({ email: req.body.email });
-  if (
-    !currentParent ||
-    !(await bcrypt.compare(req.body.password, currentParent.password))
-  ) {
-    return next(new ApiError(`Invalid Email or Password..`, 404));
+  const parent = await Parent.findOne({ email });
+
+  if (!parent || !(await bcrypt.compare(password, parent.password))) {
+    return next(new ApiError("Incorrect Email or Password", 401));
   }
 
-  const doctor = await Doctor.findOne({ parent: currentParent._id });
-  if (!doctor) {
-    return next(new ApiError(`Doctor not found for this user.`, 404));
+  if (!parent.emailResetVerfied) {
+    return next(new ApiError("You have not verified your account yet.", 403));
   }
-  // currentUser.role = "doctor";
-  // await currentUser.save();
 
-  const token = createToken(doctor._id);
+  const doctor = await Doctor.findOne({ parent: parent._id });
 
-  res.status(200).json({ data: doctor, token });
+  if (doctor) {
+    const token = createToken(doctor._id);
+    return res.status(200).json({
+      data: doctor,
+      token,
+    });
+  }
+
+  const token = createToken(parent._id);
+  return res.status(200).json({
+    data: parent,
+    token,
+  });
 });
 
 exports.protectForDoctor = asyncHandler(async (req, res, next) => {

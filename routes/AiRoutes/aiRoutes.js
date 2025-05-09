@@ -12,6 +12,8 @@ const {
   finalPredictionDegree,
   saveChatWithAI,
   getChatHistory,
+  getAustesmHistory,
+  getDegreeHistory,
 } = require("../../services/AiSerives/aiServices");
 
 const AuthServices = require("../../services/authServices");
@@ -53,6 +55,9 @@ router
     finalPredictionDegree
   );
 
+//*----------------------------------------------------------
+router.route("/autism_history").get(getAustesmHistory);
+router.route("/degree_history").get(getDegreeHistory);
 //*----------------------------------------------------------
 
 router.route("/transcribe_audio").post(uploadAudio, getAudio);

@@ -45,16 +45,6 @@ exports.singupForParentValidator = [
   validatorMiddlware,
 ];
 
-exports.loginForParentValidator = [
-  check("email")
-    .notEmpty()
-    .withMessage("Email is required..")
-    .isEmail()
-    .withMessage("Invalid Email Format"),
-  check("password").notEmpty().withMessage("Password is required.."),
-  validatorMiddlware,
-];
-
 exports.singupForDoctorValidator = [
   check("speciailization")
     .notEmpty()

@@ -26,8 +26,6 @@ exports.uploadParentImage = upload.single("image");
 
 exports.uploadToCaloud = asyncHandler(async (req, res, next) => {
   if (req.file) {
-    console.log(req.file);
-
     const data = await cloudinaryConfig().uploader.upload(req.file.path, {
       folder: "Cloud/Remote",
       resource_type: "image",
