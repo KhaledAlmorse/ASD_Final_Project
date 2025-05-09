@@ -100,6 +100,12 @@ exports.updateSpecificDoctor = factory.updateOne(Doctor);
  */
 
 exports.deleteSpecificDoctor = factory.deleteOne(Doctor);
+
+exports.deleteAllDoctor = asyncHandler(async (req, res, next) => {
+  await Doctor.deleteMany();
+  res.status(200).json({ message: "Doctors deleted successfully" });
+});
+
 /**
  * Get Logged Doctor
  * @router Get /api/v1/doctors/getMe

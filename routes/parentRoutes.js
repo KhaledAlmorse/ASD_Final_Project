@@ -7,6 +7,7 @@ const {
   updateParent,
   changePassword,
   deleteParent,
+  deleteAllParent,
   getLoggedParentData,
   updateLoggedParentPassword,
   updateLoggedParentData,
@@ -80,7 +81,8 @@ router
 router
   .route("/")
   .post(uploadParentImage, uploadToCaloud, createParentValidator, createParent)
-  .get(getAllParents);
+  .get(getAllParents)
+  .delete(deleteAllParent);
 router
   .route("/:id")
   .get(geteParentValidator, getSpecificParent)

@@ -6,6 +6,7 @@ const {
   getSpecificDoctor,
   updateSpecificDoctor,
   deleteSpecificDoctor,
+  deleteAllDoctor,
   getLoggedDoctorData,
   updateLoggedDoctorData,
   updateLoggedDoctorPassword,
@@ -57,6 +58,8 @@ router
   .put(
     AuthServices.protectForDoctor,
     AuthServices.allowedToForDoctor("doctor"),
+    uploadUserImage,
+    uploadToCaloud,
     updateLoggedDoctorData
   );
 
@@ -90,7 +93,8 @@ router
     createDoctortValidator,
     createDoctor
   )
-  .get(getAllDoctors);
+  .get(getAllDoctors)
+  .delete(deleteAllDoctor);
 router
   .route("/:id")
   .get(getDoctorValidaotr, getSpecificDoctor)

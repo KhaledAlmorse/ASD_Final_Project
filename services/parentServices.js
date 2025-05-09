@@ -73,6 +73,11 @@ exports.updateParent = factory.updateOne(Parent);
  */
 exports.deleteParent = factory.deleteOne(Parent);
 
+exports.deleteAllParent = asyncHandler(async (req, res, next) => {
+  await Parent.deleteMany();
+  res.status(200).json({ message: "Parents deleted successfully" });
+});
+
 /**
  * Update User Password
  * @router Put /api/v1/users/changePassword/:id
