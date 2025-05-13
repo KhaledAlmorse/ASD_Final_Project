@@ -139,18 +139,34 @@ exports.processAnswer = asyncHandler(async (req, res, next) => {
   });
 
   const mappedResponse = processData.data.processed_value;
-  console.log(mappedResponse);
 
-  const answerDoc = new Answer({
-    parentId: req.parent._id,
-    questionIndex: index,
-    answerText: answer,
-    relevance: req.checkData.relevance,
-    mappedResponse,
-    type: "screening",
-  });
+  // const answerDoc = new Answer({
+  //   parentId: req.parent._id,
+  //   questionIndex: index,
+  //   answerText: answer,
+  //   relevance: req.checkData.relevance,
+  //   mappedResponse,
+  //   type: "screening",
+  // });
 
-  await answerDoc.save();
+  // await answerDoc.save();
+
+  await Answer.findOneAndUpdate(
+    {
+      parentId: req.parent._id,
+      questionIndex: index,
+    },
+    {
+      answerText: answer,
+      relevance: req.checkData?.relevance,
+      mappedResponse,
+      type: "screening",
+    },
+    {
+      new: true,
+      upsert: true,
+    }
+  );
 
   const totalQuestions = await Question.countDocuments({ type: "screening" });
   const answeredQuestions = await Answer.countDocuments({
@@ -177,8 +193,17 @@ exports.processAnswer = asyncHandler(async (req, res, next) => {
 
 // [3] Make Final Prediction
 exports.finalPrediction = asyncHandler(async (req, res, next) => {
-  console.log(req.answersData);
+  const existingPrediction = await Prediction.findOne({
+    parentId: req.parent._id,
+    type: "autism",
+  });
 
+  if (existingPrediction) {
+    return res.status(400).json({
+      message: "You have already submitted a degree prediction.",
+      prediction: existingPrediction.output,
+    });
+  }
   const prediction = await axios.post(`${FASTAPI_URL}/final_prediction`, {
     answers: req.answersData,
   });
@@ -284,7 +309,7 @@ exports.processAnswerDegree = asyncHandler(async (req, res, next) => {
 
   const mappedResponse = data.mapped_value;
 
-  const updatedAnswer = await AnswerDegree.findOneAndUpdate(
+  await AnswerDegree.findOneAndUpdate(
     {
       parentId: req.parent._id,
       questionIndex: index,
@@ -296,8 +321,8 @@ exports.processAnswerDegree = asyncHandler(async (req, res, next) => {
       type: "degree",
     },
     {
-      // upsert: true, // Insert if not found
-      new: true, // Return the new document
+      new: true,
+      upsert: true, // <-- This inserts a new doc if none matches
     }
   );
 
@@ -309,25 +334,29 @@ exports.processAnswerDegree = asyncHandler(async (req, res, next) => {
     parentId: req.parent._id,
   });
 
-  if (totalQuestions !== answeredQuestions) {
+  // Collect answers only if all are answered
+  if (totalQuestions === answeredQuestions) {
+    const allAnswers = await AnswerDegree.find({
+      parentId: req.parent._id,
+    }).select("mappedResponse");
+
+    req.answersData = allAnswers.map((a) => a.mappedResponse);
+  } else {
+    req.answersData = null;
+  }
+
+  next();
+});
+
+// * Final Prediction for Degree Level
+exports.finalPredictionDegree = asyncHandler(async (req, res, next) => {
+  if (!req.answersData) {
     return res.json({
       message:
         "Waiting for all answers to be provided before final prediction.",
     });
   }
 
-  const allAnswers = await AnswerDegree.find({
-    parentId: req.parent._id,
-  }).select("mappedResponse");
-
-  const answersData = allAnswers.map((a) => a.mappedResponse);
-
-  req.answersData = answersData;
-  next();
-});
-
-// * Final Prediction for Degree Level
-exports.finalPredictionDegree = asyncHandler(async (req, res, next) => {
   const existingPrediction = await Prediction.findOne({
     parentId: req.parent._id,
     type: "degree",
