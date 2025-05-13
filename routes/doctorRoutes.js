@@ -15,7 +15,7 @@ const {
   uploadDoctorMedicalLicense,
   pdfName,
   uploadToCaloud,
-  uploadUserImage,
+  uploadDoctorImage,
 } = require("../services/doctorServices");
 
 const reviewRoute = require("./reviewRoutes");
@@ -58,7 +58,7 @@ router
   .put(
     AuthServices.protectForDoctor,
     AuthServices.allowedToForDoctor("doctor"),
-    uploadUserImage,
+    uploadDoctorImage,
     uploadToCaloud,
     updateLoggedDoctorData
   );
@@ -88,8 +88,6 @@ router
   .post(
     uploadDoctorMedicalLicense,
     pdfName,
-    // uploadUserImage,
-    // uploadToCaloud,
     createDoctortValidator,
     createDoctor
   )

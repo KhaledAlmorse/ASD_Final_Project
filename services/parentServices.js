@@ -152,6 +152,7 @@ exports.updateLoggedParentData = asyncHandler(async (req, res, next) => {
       gender: req.body.gender,
       age: req.body.age,
       address: req.body.address,
+      image: req.body.image,
     },
     { new: true }
   );

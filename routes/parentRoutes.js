@@ -56,6 +56,8 @@ router
   .put(
     AuthServices.protectForParent,
     AuthServices.allowedToParent("parent"),
+    uploadParentImage,
+    uploadToCaloud,
     updateLoggedParentDataValidator,
     updateLoggedParentData
   );

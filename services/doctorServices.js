@@ -23,7 +23,7 @@ const upload = multer({
   storage: multerStorageForImage,
   fileFilter: multerFilterForImage,
 });
-exports.uploadUserImage = upload.single("image");
+exports.uploadDoctorImage = upload.single("image");
 exports.uploadToCaloud = asyncHandler(async (req, res, next) => {
   if (req.file) {
     const data = await cloudinaryConfig().uploader.upload(req.file.path, {
@@ -155,7 +155,7 @@ exports.updateLoggedDoctorPassword = asyncHandler(async (req, res, next) => {
 exports.updateLoggedDoctorData = asyncHandler(async (req, res, next) => {
   const doctor = await Doctor.findById(req.doctor._id).populate({
     path: "parent",
-    select: "userName email phone image",
+    select: "userName email phone",
   });
   if (!doctor) {
     return next(new ApiError("Parent not found..", 404));

@@ -44,6 +44,10 @@ const doctorSchema = new mongoose.Schema(
       default: 0,
     },
     image: String,
+    role: {
+      type: String,
+      default: "doctor",
+    },
   },
   { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
@@ -57,7 +61,7 @@ doctorSchema.virtual("reviews", {
 doctorSchema.pre(/^find/, function (next) {
   this.populate({
     path: "parent",
-    select: "userName email role",
+    select: "userName email",
   });
   next();
 });
