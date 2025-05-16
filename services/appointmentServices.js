@@ -345,7 +345,9 @@ exports.getDoctorsForParent = asyncHandler(async (req, res, next) => {
   }
 
   // Step 2: Get the doctor documents
-  const doctors = await Doctor.find({ _id: { $in: doctorIds } });
+  const doctors = await Doctor.find({ _id: { $in: doctorIds } }).select(
+    "parent"
+  );
 
   res.status(200).json({
     message: "Doctors connected to this parent",
