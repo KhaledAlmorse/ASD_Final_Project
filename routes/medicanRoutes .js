@@ -37,7 +37,12 @@ router
 router
   .route("/:id")
   .get(getMedicanValidator, getSpecificMedican)
-  .put(updateMedicanValidator, updateSpecificMedican)
+  .put(
+    uploadMedicanImage,
+    uploadToCaloud,
+    updateMedicanValidator,
+    updateSpecificMedican
+  )
   .delete(deleteMedicanValidator, deleteSpecificMedican);
 
 module.exports = router;
