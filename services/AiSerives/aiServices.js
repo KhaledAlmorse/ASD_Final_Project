@@ -224,8 +224,7 @@ exports.finalPrediction = asyncHandler(async (req, res, next) => {
   const data = prediction.data;
 
   res.json({
-    message: "Final prediction done.",
-    data,
+    message: "Final prediction autism done.",
   });
 });
 
@@ -392,7 +391,6 @@ exports.finalPredictionDegree = asyncHandler(async (req, res, next) => {
 
   res.json({
     message: "Final prediction degree done.",
-    data,
   });
 });
 
