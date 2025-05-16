@@ -35,8 +35,8 @@ const doctorSchema = new mongoose.Schema(
     //* Review
     ratingsAverage: {
       type: Number,
-      min: [true, "Min Rating Value is 1.0"],
-      max: [true, "Max Rating Value is 5.0"],
+      min: [1, "Min Rating Value is 1.0"],
+      max: [5, "Max Rating Value is 5.0"],
     },
 
     ratingQuantity: {
