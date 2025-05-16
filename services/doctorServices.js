@@ -153,10 +153,7 @@ exports.updateLoggedDoctorPassword = asyncHandler(async (req, res, next) => {
  */
 
 exports.updateLoggedDoctorData = asyncHandler(async (req, res, next) => {
-  const doctor = await Doctor.findById(req.doctor._id).populate({
-    path: "parent",
-    select: "userName email phone",
-  });
+  const doctor = await Doctor.findById(req.doctor._id);
   if (!doctor) {
     return next(new ApiError("Parent not found..", 404));
   }
@@ -168,7 +165,7 @@ exports.updateLoggedDoctorData = asyncHandler(async (req, res, next) => {
 
   await doctor.save();
 
-  const parent = await Parent.findById(doctor.parent);
+  const parent = await Parent.findById(doctor.parent._id);
   if (!parent) {
     return next(new ApiError("Parent not found..", 404));
   }
