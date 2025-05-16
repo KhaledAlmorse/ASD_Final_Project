@@ -7,7 +7,7 @@ const {
   confirmAppointment,
   cancelAppointment,
   getDoctorAppointments,
-
+  getDoctorsForParent,
   updateAppointment,
   getAllAppointment,
   deleteAppointment,
@@ -76,6 +76,14 @@ router
     AuthServices.protectForParent,
     AuthServices.allowedToParent("parent"),
     getPatientBookings
+  );
+
+router
+  .route("/my_doctor")
+  .get(
+    AuthServices.protectForParent,
+    AuthServices.allowedToParent("parent"),
+    getDoctorsForParent
   );
 
 router
