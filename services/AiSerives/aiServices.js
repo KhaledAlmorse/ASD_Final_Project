@@ -201,7 +201,6 @@ exports.finalPrediction = asyncHandler(async (req, res, next) => {
   if (existingPrediction) {
     return res.status(400).json({
       message: "You have already submitted a degree prediction.",
-      prediction: existingPrediction.output,
     });
   }
   const prediction = await axios.post(`${FASTAPI_URL}/final_prediction`, {
@@ -225,6 +224,7 @@ exports.finalPrediction = asyncHandler(async (req, res, next) => {
 
   res.json({
     message: "Final prediction autism done.",
+    data,
   });
 });
 
@@ -368,7 +368,6 @@ exports.finalPredictionDegree = asyncHandler(async (req, res, next) => {
   if (existingPrediction) {
     return res.status(400).json({
       message: "You have already submitted a degree prediction.",
-      prediction: existingPrediction.output,
     });
   }
 
@@ -391,6 +390,7 @@ exports.finalPredictionDegree = asyncHandler(async (req, res, next) => {
 
   res.json({
     message: "Final prediction degree done.",
+    data,
   });
 });
 
