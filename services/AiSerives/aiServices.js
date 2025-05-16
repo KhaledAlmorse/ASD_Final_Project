@@ -221,10 +221,11 @@ exports.finalPrediction = asyncHandler(async (req, res, next) => {
   });
 
   await predDoc.save();
+  const data = prediction.data;
 
   res.json({
     message: "Final prediction done.",
-    prediction: prediction.data,
+    data,
   });
 });
 
@@ -391,7 +392,7 @@ exports.finalPredictionDegree = asyncHandler(async (req, res, next) => {
 
   res.json({
     message: "Final prediction degree done.",
-    prediction: data,
+    data,
   });
 });
 

@@ -337,14 +337,12 @@ exports.confirmAppointment = asyncHandler(async (req, res, next) => {
 exports.getDoctorsForParent = asyncHandler(async (req, res, next) => {
   const parentId = req.parent._id;
 
-  // Step 1: Get all distinct doctor IDs from appointments booked by this parent
   const doctorIds = await Appointment.find({ parentId }).distinct("doctorId");
 
   if (!doctorIds || doctorIds.length === 0) {
     return next(new ApiError(`No doctors found for this parent`, 404));
   }
 
-  // Step 2: Get the doctor documents
   const doctors = await Doctor.find({ _id: { $in: doctorIds } }).select(
     "parent"
   );
