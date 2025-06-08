@@ -57,7 +57,7 @@ exports.createAppointment = asyncHandler(async (req, res, next) => {
   });
 
   res.status(200).json({
-    message: "Appointment slots created/updated successfully",
+    message: "Appointment slots created successfully",
     appointments: updatedAppointments,
   });
 });
