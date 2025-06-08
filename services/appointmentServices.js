@@ -8,50 +8,57 @@ const sendEmail = require("../utils/sendEmail");
 
 //** 1- Doctor Creates Available Time Slots
 //* protected as doctor
-
 exports.createAppointment = asyncHandler(async (req, res, next) => {
   const doctorId = req.doctor._id;
-
-  const { availableSlots } = req.body;
+  const { availableSlots } = req.body; // [{ date, day, time }]
 
   const doctor = await Doctor.findById(doctorId);
   if (!doctor) {
     return next(
-      new ApiError(`There is no doctor for this id :${doctorId}`, 404)
+      new ApiError(`There is no doctor for this id: ${doctorId}`, 404)
     );
   }
 
-  // Check for existing appointments
+  // Group time slots by date + day
+  const groupedSlots = {};
   for (const slot of availableSlots) {
-    const existingAppointment = await Appointment.findOne({
-      doctorId,
-      date: slot.date,
-      day: slot.day,
-      time: slot.time,
-    });
-
-    if (existingAppointment) {
-      return next(
-        new ApiError(
-          `Appointment already exists for ${slot.date} at ${slot.time}`,
-          400
-        )
-      );
+    const key = `${slot.date}-${slot.day}`;
+    if (!groupedSlots[key]) {
+      groupedSlots[key] = {
+        date: slot.date,
+        day: slot.day,
+        times: [],
+      };
     }
+    groupedSlots[key].times.push(slot.time);
   }
 
-  const appointments = availableSlots.map((slot) => ({
-    doctorId,
-    date: slot.date,
-    time: slot.time,
-    day: slot.day,
-    status: "available",
-  }));
+  // Prepare bulk operations
+  const operations = Object.values(groupedSlots).map(
+    ({ date, day, times }) => ({
+      updateOne: {
+        filter: { doctorId, date, day },
+        update: {
+          $addToSet: { time: { $each: times } }, // Add only new times
+          $setOnInsert: { status: "available" }, // Set status only if new
+        },
+        upsert: true,
+      },
+    })
+  );
 
-  const createAppointments = await Appointment.create(appointments);
+  // Execute all updates in a single bulk write
+  await Appointment.bulkWrite(operations);
+
+  // Fetch the updated appointments to return
+  const updatedAppointments = await Appointment.find({
+    doctorId,
+    date: { $in: availableSlots.map((slot) => slot.date) },
+  });
+
   res.status(200).json({
-    message: "Appointment slots created successfully",
-    appointments: createAppointments,
+    message: "Appointment slots created/updated successfully",
+    appointments: updatedAppointments,
   });
 });
 
