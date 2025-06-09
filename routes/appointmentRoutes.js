@@ -11,6 +11,7 @@ const {
   updateAppointment,
   getAllAppointment,
   deleteAppointment,
+  getAllRegisterParentsForDoctor,
 } = require("../services/appointmentServices");
 
 const {
@@ -84,6 +85,13 @@ router
     AuthServices.protectForParent,
     AuthServices.allowedToParent("parent"),
     getDoctorsForParent
+  );
+router
+  .route("/allRegisterParent")
+  .get(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("doctor"),
+    getAllRegisterParentsForDoctor
   );
 
 router

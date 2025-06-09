@@ -344,7 +344,10 @@ exports.confirmAppointment = asyncHandler(async (req, res, next) => {
 exports.getDoctorsForParent = asyncHandler(async (req, res, next) => {
   const parentId = req.parent._id;
 
-  const doctorIds = await Appointment.find({ parentId }).distinct("doctorId");
+  const doctorIds = await Appointment.find({
+    parentId,
+    status: "booked",
+  }).distinct("doctorId");
 
   if (!doctorIds || doctorIds.length === 0) {
     return next(new ApiError(`No doctors found for this parent`, 404));
@@ -359,3 +362,31 @@ exports.getDoctorsForParent = asyncHandler(async (req, res, next) => {
     doctors,
   });
 });
+
+//** 11- Get All Doctors Booked by a Specific Parent
+//* protected as parent
+exports.getAllRegisterParentsForDoctor = asyncHandler(
+  async (req, res, next) => {
+    const doctorId = req.doctor._id;
+
+    const parentIds = await Appointment.find({
+      doctorId,
+      status: "booked",
+    }).distinct("parentId");
+
+    if (!parentIds || parentIds.length === 0) {
+      return next(
+        new ApiError(`No parent registered found for this doctors`, 404)
+      );
+    }
+
+    const parents = await Parent.find({ _id: { $in: parentIds } }).select(
+      "userName email"
+    );
+
+    res.status(200).json({
+      message: "parents connected to this doctor",
+      parents,
+    });
+  }
+);
