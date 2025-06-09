@@ -66,10 +66,53 @@ exports.singupForParent = asyncHandler(async (req, res, next) => {
   }
 
   //*2-Generate Token
-  const token = createToken(parent._id);
+  // const token = createToken(parent._id);
+  req.email = req.body.email;
 
-  res.status(200).json({ data: parent, token });
+  // res.status(200).json({ data: parent, token });
 });
+
+exports.resendEmailResetCode = asyncHandler(async (req, res, next) => {
+  const { email } = req.email;
+
+  // 1. Check if the parent exists
+  const parent = await Parent.findOne({ email });
+  if (!parent) {
+    return next(new ApiError("This email is not registered", 404));
+  }
+
+  // 2. Generate a new code
+  const resetCode = Math.floor(1000 + Math.random() * 9000).toString();
+  const hashResetCode = crypto
+    .createHash("sha256")
+    .update(resetCode)
+    .digest("hex");
+
+  // 3. Save the code in the database
+  parent.emailResetCode = hashResetCode;
+  parent.emailResetExpire = Date.now() + 10 * 60 * 1000; // 10 minutes
+  parent.emailResetVerfied = false;
+  await parent.save();
+
+  // 4. Send the code by email
+  const message = `Hi ${parent.userName},\nHere is your email verification code: ${resetCode}\nThis code is valid for 10 minutes.\nThe ASD Team`;
+
+  try {
+    await sendEmail({
+      email,
+      subject: "Resend Email Verification Code",
+      message,
+    });
+
+    res.status(200).json({
+      status: "success",
+      message: "Verification code resent to your email",
+    });
+  } catch (error) {
+    return next(new ApiError("Failed to send the email", 500));
+  }
+});
+
 /**
  * Verify Email Reset Code
  * @router Post /api/v1/auth/verifyemail

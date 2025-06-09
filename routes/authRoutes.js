@@ -12,6 +12,7 @@ const {
   uploadDoctorMedicalLicense,
   login,
   resendResetCode,
+  resendEmailResetCode,
 } = require("../services/authServices");
 
 const {
@@ -23,7 +24,7 @@ const router = express();
 
 router
   .route("/singupForParent")
-  .post(singupForParentValidator, singupForParent);
+  .post(singupForParentValidator, singupForParent, resendEmailResetCode);
 router.route("/verifyemail").post(verifyEmailResetCode);
 router.route("/forgotPassword").post(forgotPassword, resendResetCode);
 router.route("/verifyPassword").post(verifyPasswordResetCode);
