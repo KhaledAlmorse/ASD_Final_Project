@@ -120,6 +120,34 @@ exports.getAllSessionForSpecificDoctor = asyncHandler(
   }
 );
 
+exports.getAllSessionsForDoctor = asyncHandler(async (req, res, next) => {
+  const session = await Session.find({
+    doctorId: req.doctor._id,
+  });
+
+  if (!session) {
+    return next(new ApiError(`there is no session for this id`));
+  }
+
+  res.status(200).json({ data: session });
+});
+
+exports.getAllSessionsFotDoctorByStatus = asyncHandler(
+  async (req, res, next) => {
+    const { status } = req.params;
+    const session = await Session.find({
+      doctorId: req.doctor._id,
+      statusOfSession: status,
+    });
+
+    if (!session) {
+      return next(new ApiError(`there is no session for this id..`));
+    }
+
+    res.status(200).json({ data: session });
+  }
+);
+
 exports.getAllSessionForSpecificDoctorByStatus = asyncHandler(
   async (req, res, next) => {
     const { status, parentId } = req.params;
