@@ -13,7 +13,6 @@ const {
   login,
   resendResetCode,
   resendEmailResetCode,
-  resendEmailResetCode,
 } = require("../services/authServices");
 
 const {

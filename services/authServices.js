@@ -21,99 +21,99 @@ const createToken = require("../utils/createToken");
  * @router Post /api/v1/auth/singupForUser
  * @access public/parent
  */
-exports.singupForParent = asyncHandler(async (req, res, next) => {
-  try {
-    const parent = await Parent.create({
-      userName: req.body.userName,
-      email: req.body.email,
-      phone: req.body.phone,
-      password: req.body.password,
-      age: req.body.age,
-      address: req.body.address,
-    });
-
-    const resetCode = Math.floor(1000 + Math.random() * 9000).toString();
-    const hashResetCode = crypto
-      .createHash("sha256")
-      .update(resetCode)
-      .digest("hex");
-
-    parent.emailResetCode = hashResetCode;
-    parent.emailResetExpire = Date.now() + 10 * 60 * 1000;
-    parent.emailResetVerfied = false;
-    await parent.save();
-
-    let message = `Hi ${parent.userName},\n We received a request to reset the Email on your ASD Account. \n ${resetCode} \n Enter this code to complete the reset. \n Thanks for helping us keep your account secure.\n The ASD Team`;
-
-    await sendEmail({
-      email: req.body.email,
-      subject: "Your Email reset code(valide for 10 mints)",
-      message,
-    });
-
-    const token = createToken(parent._id);
-
-    res.status(200).json({
-      message: "Your Email reset code(valide for 10 mints)",
-      token,
-    });
-  } catch (error) {
-    console.error("Signup Error: ", error); // دي تطبعلك في الترمينال
-    next(new ApiError("Signup failed", 500));
-  }
-});
-
 // exports.singupForParent = asyncHandler(async (req, res, next) => {
-//   //*1- create User
-//   const parent = await Parent.create({
-//     userName: req.body.userName,
-//     email: req.body.email,
-//     phone: req.body.phone,
-//     password: req.body.password,
-//     age: req.body.age,
-//     address: req.body.address,
-//   });
-
-//   //* Generate reset random 6 digit and save it in
-//   const resetCode = Math.floor(1000 + Math.random() * 9000).toString();
-//   const hashResetCode = crypto
-//     .createHash("sha256")
-//     .update(resetCode)
-//     .digest("hex");
-
-//   //* save hashed Email rest code into db
-//   parent.emailResetCode = hashResetCode;
-//   //* add expiration time for Email reset code (10 mints)
-//   parent.emailResetExpire = Date.now() + 10 * 60 * 1000;
-
-//   parent.emailResetVerfied = false;
-//   parent.save();
-
-//   //*1-Send reset Code To email in body
-//   let message = `Hi ${parent.userName},\n We received a request to reset the Email on your ASD Account. \n ${resetCode} \n Enter this code to complete the reset. \n Thanks for helping us keep your account secure.\n The ASD Team`;
-
 //   try {
+//     const parent = await Parent.create({
+//       userName: req.body.userName,
+//       email: req.body.email,
+//       phone: req.body.phone,
+//       password: req.body.password,
+//       age: req.body.age,
+//       address: req.body.address,
+//     });
+
+//     const resetCode = Math.floor(1000 + Math.random() * 9000).toString();
+//     const hashResetCode = crypto
+//       .createHash("sha256")
+//       .update(resetCode)
+//       .digest("hex");
+
+//     parent.emailResetCode = hashResetCode;
+//     parent.emailResetExpire = Date.now() + 10 * 60 * 1000;
+//     parent.emailResetVerfied = false;
+//     await parent.save();
+
+//     let message = `Hi ${parent.userName},\n We received a request to reset the Email on your ASD Account. \n ${resetCode} \n Enter this code to complete the reset. \n Thanks for helping us keep your account secure.\n The ASD Team`;
+
 //     await sendEmail({
 //       email: req.body.email,
 //       subject: "Your Email reset code(valide for 10 mints)",
 //       message,
 //     });
+
+//     const token = createToken(parent._id);
+
+//     res.status(200).json({
+//       message: "Your Email reset code(valide for 10 mints)",
+//       token,
+//     });
 //   } catch (error) {
-//     parent.emailResetCode = undefined;
-//     parent.emailResetExpire = undefined;
-//     parent.emailResetVerfied = undefined;
-//     await parent.save();
-//     return next(new ApiError(`There is an error in sending email`, 500));
+//     console.error("Signup Error: ", error); // دي تطبعلك في الترمينال
+//     next(new ApiError("Signup failed", 500));
 //   }
-
-//   //*2-Generate Token
-//   const token = createToken(parent._id);
-
-//   res.status(200).json({
-//     message: "Your Email reset code(valide for 10 mints)",
-//     token,
-//   });
 // });
+
+exports.singupForParent = asyncHandler(async (req, res, next) => {
+  //*1- create User
+  const parent = await Parent.create({
+    userName: req.body.userName,
+    email: req.body.email,
+    phone: req.body.phone,
+    password: req.body.password,
+    age: req.body.age,
+    address: req.body.address,
+  });
+
+  //* Generate reset random 6 digit and save it in
+  const resetCode = Math.floor(1000 + Math.random() * 9000).toString();
+  const hashResetCode = crypto
+    .createHash("sha256")
+    .update(resetCode)
+    .digest("hex");
+
+  //* save hashed Email rest code into db
+  parent.emailResetCode = hashResetCode;
+  //* add expiration time for Email reset code (10 mints)
+  parent.emailResetExpire = Date.now() + 10 * 60 * 1000;
+
+  parent.emailResetVerfied = false;
+  parent.save();
+
+  //*1-Send reset Code To email in body
+  let message = `Hi ${parent.userName},\n We received a request to reset the Email on your ASD Account. \n ${resetCode} \n Enter this code to complete the reset. \n Thanks for helping us keep your account secure.\n The ASD Team`;
+
+  try {
+    await sendEmail({
+      email: req.body.email,
+      subject: "Your Email reset code(valide for 10 mints)",
+      message,
+    });
+  } catch (error) {
+    parent.emailResetCode = undefined;
+    parent.emailResetExpire = undefined;
+    parent.emailResetVerfied = undefined;
+    await parent.save();
+    return next(new ApiError(`There is an error in sending email`, 500));
+  }
+
+  //*2-Generate Token
+  const token = createToken(parent._id);
+
+  res.status(200).json({
+    message: "Your Email reset code(valide for 10 mints)",
+    token,
+  });
+});
 
 exports.resendEmailResetCode = asyncHandler(async (req, res, next) => {
   const email = req.parent.email;
