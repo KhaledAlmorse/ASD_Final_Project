@@ -84,7 +84,7 @@ router
   );
 
 router
-  .route("/allSessionsForDoctor")
+  .route("/allSessionsForSpecificDoctors")
   .get(
     AuthServices.protectForDoctor,
     AuthServices.allowedToForDoctor("doctor"),
