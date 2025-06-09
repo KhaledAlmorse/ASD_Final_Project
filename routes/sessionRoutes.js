@@ -84,7 +84,7 @@ router
   );
 
 router
-  .route("/ForDoctors")
+  .route("/allSessionsForDoctor")
   .get(
     AuthServices.protectForDoctor,
     AuthServices.allowedToForDoctor("doctor"),
@@ -92,7 +92,7 @@ router
   );
 
 router
-  .route("/ForDoctors/status/:status")
+  .route("/allSessionsForDoctor/status/:status")
   .get(
     AuthServices.protectForDoctor,
     AuthServices.allowedToForDoctor("doctor"),
