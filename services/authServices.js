@@ -110,7 +110,7 @@ exports.singupForParent = asyncHandler(async (req, res, next) => {
   const token = createToken(parent._id);
 
   res.status(200).json({
-    message: "Your Email reset code(valide for 10 mints)",
+    parent,
     token,
   });
 });
