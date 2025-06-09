@@ -68,12 +68,13 @@ exports.singupForParent = asyncHandler(async (req, res, next) => {
   //*2-Generate Token
   // const token = createToken(parent._id);
   req.email = req.body.email;
+  next();
 
   // res.status(200).json({ data: parent, token });
 });
 
 exports.resendEmailResetCode = asyncHandler(async (req, res, next) => {
-  const { email } = req.email;
+  const email = req.email;
 
   // 1. Check if the parent exists
   const parent = await Parent.findOne({ email });
