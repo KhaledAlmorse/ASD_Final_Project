@@ -1,5 +1,4 @@
 const express = require("express");
-
 const {
   createSession,
   getAllSessions,
@@ -23,9 +22,9 @@ const {
 } = require("../utils/validator/sessionValidator");
 
 const AuthServices = require("../services/authServices");
-
 const router = express.Router();
 
+// Create and get all sessions
 router
   .route("/")
   .post(
@@ -35,23 +34,8 @@ router
     createSession
   )
   .get(getAllSessions);
-router
-  .route("/:id")
-  .get(getSessionValidator, getSpecificSession)
-  .put(
-    AuthServices.protectForDoctor,
-    AuthServices.allowedToForDoctor("doctor"),
-    updateSessionValidator,
-    updateSpecificSession
-  )
-  .delete(
-    AuthServices.protectForDoctor,
-    AuthServices.allowedToForDoctor("doctor"),
-    deleteSessionValidator,
-    deleteSpecificSession
-  );
 
-///** For Parent */
+// Specific routes FIRST
 router
   .route("/ForParent/:doctorId")
   .get(
@@ -59,6 +43,7 @@ router
     AuthServices.allowedToParent("parent"),
     getAllSessionForSpecificParent
   );
+
 router
   .route("/ForParent/:doctorId/status/:status")
   .get(
@@ -67,7 +52,6 @@ router
     getAllSessionForSpecificParentByStatus
   );
 
-///** For doctor */
 router
   .route("/ForDoctor/:parentId")
   .get(
@@ -75,6 +59,7 @@ router
     AuthServices.allowedToForDoctor("doctor"),
     getAllSessionForSpecificDoctor
   );
+
 router
   .route("/ForDoctor/:parentId/status/:status")
   .get(
@@ -99,13 +84,30 @@ router
     getAllSessionsFotDoctorByStatus
   );
 
-//* Add comment
+// Add comment
 router
   .route("/:sessionId/comments")
   .post(
     AuthServices.protectForDoctor,
     AuthServices.allowedToForDoctor("doctor"),
     addCommentToSpecificSession
+  );
+
+// Dynamic :id route LAST
+router
+  .route("/:id")
+  .get(getSessionValidator, getSpecificSession)
+  .put(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("doctor"),
+    updateSessionValidator,
+    updateSpecificSession
+  )
+  .delete(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("doctor"),
+    deleteSessionValidator,
+    deleteSpecificSession
   );
 
 module.exports = router;
