@@ -355,9 +355,41 @@ exports.forgotPassword = asyncHandler(async (req, res, next) => {
     return next(new ApiError(`There is an error in sending email`, 500));
   }
 
-  res
-    .status(200)
-    .json({ status: "Success", message: "Reset Code sent to email" });
+  req.email = req.body.email;
+
+  next();
+});
+
+exports.resendResetCode = asyncHandler(async (req, res, next) => {
+  const email = req.email;
+
+  const parent = await Parent.findOne({ email });
+  if (!parent) {
+    return next(new ApiError("This email does not exist", 404));
+  }
+
+  const resetCode = Math.floor(1000 + Math.random() * 9000).toString();
+  const hashResetCode = crypto
+    .createHash("sha256")
+    .update(resetCode)
+    .digest("hex");
+
+  parent.passwordResetCode = hashResetCode;
+  parent.passwordResetExpire = Date.now() + 10 * 60 * 1000;
+  await parent.save();
+
+  const message = `Hi ${parent.userName},\nHere is your password reset code: ${resetCode}\nThis code is valid for 10 minutes.\nThe ASD Team`;
+
+  await sendEmail({
+    email,
+    subject: "Resend Password Reset Code",
+    message,
+  });
+
+  res.status(200).json({
+    status: "success",
+    message: "Reset code resent to your email",
+  });
 });
 
 /**

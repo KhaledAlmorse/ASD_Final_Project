@@ -34,7 +34,6 @@ dbConnection();
 //*Express app
 const app = express();
 
-//enable other domain to access your application
 app.use(cors());
 app.options("*", cors());
 
@@ -60,7 +59,7 @@ app.use("/api/v1/articles", educationRoute);
 app.use("/api/v1/sessions", sessionRoute);
 app.use("/api/v1/sessionReview", sessionReviewRoute);
 app.use("/api/v1/charities", charityRoute);
-//*-------
+//*-----------------------------------------------
 app.use("/api/v1/ai", aiRoute);
 
 //* Mount Routes

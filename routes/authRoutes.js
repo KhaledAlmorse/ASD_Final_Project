@@ -11,6 +11,7 @@ const {
   pdfName,
   uploadDoctorMedicalLicense,
   login,
+  resendResetCode,
 } = require("../services/authServices");
 
 const {
@@ -24,7 +25,7 @@ router
   .route("/singupForParent")
   .post(singupForParentValidator, singupForParent);
 router.route("/verifyemail").post(verifyEmailResetCode);
-router.route("/forgotPassword").post(forgotPassword);
+router.route("/forgotPassword").post(forgotPassword, resendResetCode);
 router.route("/verifyPassword").post(verifyPasswordResetCode);
 router.route("/resetPasseword").post(resetPasseword);
 
