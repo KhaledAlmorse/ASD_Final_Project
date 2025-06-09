@@ -13,6 +13,7 @@ const {
   login,
   resendResetCode,
   resendEmailResetCode,
+  resendEmailResetCode,
 } = require("../services/authServices");
 
 const {
@@ -29,6 +30,7 @@ router.route("/verifyemail").post(verifyEmailResetCode);
 router.route("/forgotPassword").post(forgotPassword, resendResetCode);
 router.route("/verifyPassword").post(verifyPasswordResetCode);
 router.route("/resetPasseword").post(resetPasseword);
+router.route("/resend-reset-code").post(protectForParent, resendEmailResetCode);
 
 //*  Doctor *******
 router

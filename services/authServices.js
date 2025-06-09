@@ -66,36 +66,33 @@ exports.singupForParent = asyncHandler(async (req, res, next) => {
   }
 
   //*2-Generate Token
-  // const token = createToken(parent._id);
-  req.email = req.body.email;
-  next();
+  const token = createToken(parent._id);
 
-  // res.status(200).json({ data: parent, token });
+  res.status(200).json({
+    message: "Your Email reset code(valide for 10 mints)",
+    token,
+  });
 });
 
 exports.resendEmailResetCode = asyncHandler(async (req, res, next) => {
-  const email = req.email;
+  const email = req.parent.email;
 
-  // 1. Check if the parent exists
   const parent = await Parent.findOne({ email });
   if (!parent) {
     return next(new ApiError("This email is not registered", 404));
   }
 
-  // 2. Generate a new code
   const resetCode = Math.floor(1000 + Math.random() * 9000).toString();
   const hashResetCode = crypto
     .createHash("sha256")
     .update(resetCode)
     .digest("hex");
 
-  // 3. Save the code in the database
   parent.emailResetCode = hashResetCode;
-  parent.emailResetExpire = Date.now() + 10 * 60 * 1000; // 10 minutes
+  parent.emailResetExpire = Date.now() + 10 * 60 * 1000; // 10 دقايق
   parent.emailResetVerfied = false;
   await parent.save();
 
-  // 4. Send the code by email
   const message = `Hi ${parent.userName},\nHere is your email verification code: ${resetCode}\nThis code is valid for 10 minutes.\nThe ASD Team`;
 
   try {
