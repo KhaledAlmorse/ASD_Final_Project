@@ -119,13 +119,11 @@ const createCardOrder = async (session) => {
   const order = await Order.create({
     parent: parent._id,
     doctor: doctorId,
-    totalsessionPrice: sessionPrice,
+    price: sessionPrice,
     isPaid: true,
     paidAt: Date.now(),
     paymentMethod: "card",
   });
-
-  order.save();
 };
 
 // @desc    This webhook will run when stripe payment success paid
