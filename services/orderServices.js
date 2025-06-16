@@ -103,11 +103,17 @@ exports.checkoutSession = asyncHandler(async (req, res, next) => {
 });
 
 const createCardOrder = async (session) => {
-  const doctorId = session.client_reference_id;
-  const sessionPrice = session.amount_total / 100;
+  const doctor = await Doctor.findById(doctorId);
 
-  const cart = await Doctor.findById(doctorId);
+  const doctorId = session.client_reference_id;
+  const sessionPrice = doctor.Session_price;
+
   const parent = await Parent.findOne({ email: session.customer_email });
+  if (!parent) {
+    return next(
+      new ApiError(`Parent not found with email: ${ession.customer_email}`)
+    );
+  }
 
   // 3) Create order with default paymentMethodType card
   const order = await Order.create({
@@ -118,6 +124,8 @@ const createCardOrder = async (session) => {
     paidAt: Date.now(),
     paymentMethod: "card",
   });
+
+  order.save();
 };
 
 // @desc    This webhook will run when stripe payment success paid
