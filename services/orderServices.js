@@ -121,7 +121,7 @@ const createCardOrder = async (session) => {
     price: sessionPrice,
     isPaid: true,
     paidAt: Date.now(),
-    paymentMethod: "card",
+    paymentMethodType: "card",
   });
 
   console.log(order);
