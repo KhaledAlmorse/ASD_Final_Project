@@ -92,7 +92,7 @@ exports.checkoutSession = asyncHandler(async (req, res, next) => {
     success_url: `${req.protocol}://${req.get("host")}/api/v1/orders`,
     cancel_url: `${req.protocol}://${req.get("host")}/api/v1/appointment`,
     customer_email: req.parent.email,
-    client_reference_id: doctorId.toString(),
+    client_reference_id: doctorId,
     metadata: {
       parentName: req.parent.userName,
     },
@@ -124,6 +124,8 @@ const createCardOrder = async (session) => {
     paidAt: Date.now(),
     paymentMethod: "card",
   });
+
+  console.log(order);
 };
 
 // @desc    This webhook will run when stripe payment success paid
