@@ -103,15 +103,15 @@ exports.checkoutSession = asyncHandler(async (req, res, next) => {
 });
 
 const createCardOrder = async (session) => {
+  const doctorId = session.client_reference_id;
   const doctor = await Doctor.findById(doctorId);
 
-  const doctorId = session.client_reference_id;
   const sessionPrice = doctor.Session_price;
 
   const parent = await Parent.findOne({ email: session.customer_email });
   if (!parent) {
     return next(
-      new ApiError(`Parent not found with email: ${ession.customer_email}`)
+      new ApiError(`Parent not found with email: ${session.customer_email}`)
     );
   }
 
