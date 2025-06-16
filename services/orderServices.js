@@ -110,9 +110,8 @@ const createCardOrder = async (session) => {
 
   const parent = await Parent.findOne({ email: session.customer_email });
   if (!parent) {
-    return next(
-      new ApiError(`Parent not found with email: ${session.customer_email}`)
-    );
+    console.error(`Parent not found with email: ${session.customer_email}`);
+    return;
   }
 
   // 3) Create order with default paymentMethodType card
@@ -146,7 +145,13 @@ exports.webhookCheckout = asyncHandler(async (req, res, next) => {
   }
   if (event.type === "checkout.session.completed") {
     //  Create order
-    createCardOrder(event.data.object);
+    if (event.type === "checkout.session.completed") {
+      try {
+        await createCardOrder(event.data.object);
+      } catch (err) {
+        console.error("Error in createCardOrder:", err);
+      }
+    }
   }
 
   res.status(200).json({ received: true });
