@@ -26,6 +26,7 @@
     "nodemailer": "^6.9.16",
     "sharp": "^0.33.5",
     "slugify": "^1.6.6",
+    "stripe": "^18.2.1",
     "uuid": "^11.1.0"
   },
   "devDependencies": {

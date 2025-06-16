@@ -151,22 +151,30 @@ exports.getAvailableAppointments = asyncHandler(async (req, res, next) => {
 
   const doctor = await Doctor.findById(doctorId);
   if (!doctor) {
-    return next(new ApiError(`There is no doctor for this id${doctorId}`, 404));
+    return next(
+      new ApiError(`There is no doctor for this id ${doctorId}`, 404)
+    );
   }
 
-  const availableAppointments = await Appointment.find({
+  let availableAppointments = await Appointment.find({
     doctorId,
     status: { $in: ["available", "cancelled"] },
   }).select("date time day");
 
-  if (!availableAppointments) {
+  // فلتر المواعيد اللي لسه فيها أوقات
+  availableAppointments = availableAppointments.filter(
+    (app) => app.time.length > 0
+  );
+
+  if (availableAppointments.length === 0) {
     return next(
       new ApiError(
-        `There is no available Appointments To this doctor ${doctorId}`,
+        `There is no available Appointments for this doctor ${doctorId}`,
         404
       )
     );
   }
+
   res.status(200).json({
     message: "Available Appointments",
     data: availableAppointments,
@@ -179,37 +187,47 @@ exports.bookAppointment = asyncHandler(async (req, res, next) => {
   const { doctorId, date, day, time } = req.body;
   const parentId = req.parent._id;
 
+  // 1. التحقق من وجود الدكتور
   const doctor = await Doctor.findById(doctorId);
   if (!doctor) {
     return next(
-      new ApiError(`There is no doctor for this id :${doctorId}`, 404)
+      new ApiError(`There is no doctor for this id: ${doctorId}`, 404)
     );
   }
 
+  // 2. الحصول على الموعد المتاح
   const appointment = await Appointment.findOne({
     doctorId,
     date,
     day,
-    time,
     status: "available",
+    time: { $in: [time] },
   });
 
   if (!appointment) {
-    return next(
-      new ApiError(
-        `Selected time slot is not available please select another time`,
-        404
-      )
-    );
+    return next(new ApiError(`Selected time slot is not available`, 404));
   }
-  //* Book the appointment by updating status to "booked"
-  appointment.status = "booked";
+
+  // 3. التأكد أن الوقت موجود فعلاً (زيادة أمان)
+  if (!appointment.time.includes(time)) {
+    return next(new ApiError(`Time slot is not found in appointment`, 400));
+  }
+
+  appointment.time = appointment.time.filter((t) => t !== time);
+
   appointment.parentId = parentId;
+
+  if (appointment.time.length === 0) {
+    appointment.status = "booked";
+  }
+
   await appointment.save();
 
-  res
-    .status(201)
-    .json({ message: "Appointment booked successfully", appointment });
+  res.status(201).json({
+    message: "Appointment booked successfully",
+    data: appointment,
+    bookedTime: time,
+  });
 });
 
 //* 7- Get Patient's Booked Appointments

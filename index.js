@@ -25,6 +25,8 @@ const educationRoute = require("./routes/educationRouter");
 const sessionRoute = require("./routes/sessionRoutes");
 const sessionReviewRoute = require("./routes/sessionReviewRoutes");
 const charityRoute = require("./routes/charityRoutes");
+const orderRoute = require("./routes/orderRoutes");
+const { webhookCheckout } = require("./services/orderServices");
 //*------
 const aiRoute = require("./routes/AiRoutes/aiRoutes");
 
@@ -36,6 +38,13 @@ const app = express();
 
 app.use(cors());
 app.options("*", cors());
+
+//* webhookCheckout
+app.post(
+  "/webhook-checkout",
+  express.raw({ type: "application/json" }),
+  webhookCheckout
+);
 
 //* Middlwares
 app.use(express.json());
@@ -59,6 +68,7 @@ app.use("/api/v1/articles", educationRoute);
 app.use("/api/v1/sessions", sessionRoute);
 app.use("/api/v1/sessionReview", sessionReviewRoute);
 app.use("/api/v1/charities", charityRoute);
+app.use("/api/v1/orders", orderRoute);
 //*-----------------------------------------------
 app.use("/api/v1/ai", aiRoute);
 

@@ -1,0 +1,145 @@
+const stripe = require("stripe")(process.env.STRIPE_SECRET);
+
+const asyncHandler = require("express-async-handler");
+const factory = require("./handlersFactory");
+const ApiError = require("../utils/apiError");
+
+const Order = require("../models/orderModel");
+const Parent = require("../models/parentModel");
+const Doctor = require("../models/doctorModel");
+const Appointment = require("../models/appointmentModel");
+
+// * 1- @desc Create Session Cash Order
+exports.createSessionCashOrder = asyncHandler(async (req, res, next) => {
+  //* 1- get doctor by doctor Id
+  const doctorId = req.body.doctor;
+  const doctor = await Doctor.findById(doctorId);
+  if (!doctor) {
+    return next(new ApiError(`there is no doctor for this id: ${doctorId}`));
+  }
+  //* 2- get doctor Price
+  const PriceOfSession = doctor.Session_price;
+
+  //* 3- get appointment info
+  //   const appointment = await Appointment.find({
+  //     doctorId: doctorId,
+  //     parentId: req.parent._id,
+  //     status: "booked",
+  //   });
+  //   if (!appointment) {
+  //     return next(
+  //       new ApiError(
+  //         `there is no appointment for this doctorId: ${doctorId} and this parentId :${req.parent._id}`
+  //       )
+  //     );
+  //   }
+
+  //* 4- create order
+  const order = await Order.create({
+    parent: req.parent._id,
+    doctor: doctorId,
+    price: PriceOfSession,
+  });
+
+  res.status(200).json({ status: "Order Created", data: order });
+});
+// * 2- @desc Get All Session Cash Order
+exports.getAllSessionOrder = factory.getAll(Order);
+// * 3- @desc Specific Session Cash Order
+exports.getSpecificSessionOrder = factory.getOne(Order);
+// * 4- @desc update session order paid status to paid
+exports.updateSessionToPaid = asyncHandler(async (req, res, next) => {
+  const orderId = req.params.id;
+  const order = await Order.findById(orderId);
+  if (!order) {
+    return next(new ApiError(`there is no order for this id: ${orderId}`, 404));
+  }
+  order.isPaid = true;
+  order.paidAt = Date.now();
+  const updateOrder = await order.save();
+
+  res.status(200).json({ status: "Success", data: updateOrder });
+});
+
+//* 5- @desc get checkout session from stripe and send it as response
+//*    @route /api/v1/orders/checkout-session/doctorId
+
+exports.checkoutSession = asyncHandler(async (req, res, next) => {
+  //*1 - get doctor by doctorId in params and get the session Price
+  const doctorId = req.params.doctorId;
+  const doctor = await Doctor.findById(doctorId);
+  if (!doctor) {
+    return next(new ApiError(`there is no doctor for this id: ${doctorId}`));
+  }
+
+  const totalSessionPrice = doctor.Session_price;
+
+  // 3) Create stripe checkout session
+  const session = await stripe.checkout.sessions.create({
+    line_items: [
+      {
+        price_data: {
+          currency: "egp",
+          unit_amount: totalSessionPrice * 100,
+          product_data: {
+            name: req.parent.userName,
+          },
+        },
+        quantity: 1,
+      },
+    ],
+    mode: "payment",
+    success_url: `${req.protocol}://${req.get("host")}/api/v1/orders`,
+    cancel_url: `${req.protocol}://${req.get("host")}/api/v1/appointment`,
+    customer_email: req.parent.email,
+    client_reference_id: doctorId.toString(),
+    metadata: {
+      parentName: req.parent.userName,
+    },
+  });
+
+  // 4) send session to response
+  res.status(200).json({ status: "success", session });
+});
+
+const createCardOrder = async (session) => {
+  const doctorId = session.client_reference_id;
+  const sessionPrice = session.amount_total / 100;
+
+  const cart = await Doctor.findById(doctorId);
+  const parent = await Parent.findOne({ email: session.customer_email });
+
+  // 3) Create order with default paymentMethodType card
+  const order = await Order.create({
+    parent: parent._id,
+    doctor: doctorId,
+    totalsessionPrice: sessionPrice,
+    isPaid: true,
+    paidAt: Date.now(),
+    paymentMethod: "card",
+  });
+};
+
+// @desc    This webhook will run when stripe payment success paid
+// @route   POST /webhook-checkout
+exports.webhookCheckout = asyncHandler(async (req, res, next) => {
+  const sig = req.headers["stripe-signature"];
+
+  let event;
+
+  try {
+    event = stripe.webhooks.constructEvent(
+      req.body,
+      sig,
+      process.env.WEBHOOK_SECRET
+    );
+  } catch (err) {
+    return res.status(400).send(`Webhook Error: ${err.message}`);
+  }
+  if (event.type === "checkout.session.completed") {
+    //  Create order
+    createCardOrder(event.data.object);
+  }
+
+  res.status(200).json({ received: true });
+});
