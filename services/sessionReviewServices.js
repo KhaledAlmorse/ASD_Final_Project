@@ -68,23 +68,26 @@ exports.removeReviewFromSession = asyncHandler(async (req, res, next) => {
 
 exports.getAllReviewOnSpecificSession = asyncHandler(async (req, res, next) => {
   const { sessionId } = req.params;
+
   const session = await Session.findById(sessionId).populate({
     path: "session_review.parentId",
-    select: "userName email",
-    // populate: {
-    //   path: "childs",
-    //   select: "childName gender -parent",
-    // },
+    select: "userName email childs",
+    strictPopulate: false,
+    populate: {
+      path: "childs",
+      select: "childName gender -parent",
+    },
   });
 
   if (!session) {
     return next(
-      new ApiError(`there is no session for this id:${sessionId}`, 404)
+      new ApiError(`There is no session for this ID: ${sessionId}`, 404)
     );
   }
 
   res.status(200).json({
     status: "Success",
+    SessionId: session._id,
     results: session.session_review.length,
     data: session.session_review,
   });
