@@ -336,8 +336,6 @@ exports.getAllTimeAvailableForSpecificDayAndDate = asyncHandler(
 
     const appointments = await Appointment.find({
       doctorId,
-      date,
-      day,
       status: "available",
     });
 
