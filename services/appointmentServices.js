@@ -4,7 +4,7 @@ const ApiError = require("../utils/apiError");
 const Doctor = require("../models/doctorModel");
 const Appointment = require("../models/appointmentModel");
 const Parent = require("../models/parentModel");
-const sendEmail = require("../utils/sendEmail");
+// const sendEmail = require("../utils/sendEmail");
 
 //** 1- Doctor Creates Available Time Slots
 //* protected as doctor
@@ -19,46 +19,25 @@ exports.createAppointment = asyncHandler(async (req, res, next) => {
     );
   }
 
-  // Group time slots by date + day
-  const groupedSlots = {};
+  // Create appointments for each slot
+  const createdAppointments = [];
+
   for (const slot of availableSlots) {
-    const key = `${slot.date}-${slot.day}`;
-    if (!groupedSlots[key]) {
-      groupedSlots[key] = {
-        date: slot.date,
-        day: slot.day,
-        times: [],
-      };
-    }
-    groupedSlots[key].times.push(slot.time);
+    const { date, day, time } = slot;
+
+    const appointment = await Appointment.create({
+      doctorId,
+      date,
+      day,
+      time,
+    });
+
+    createdAppointments.push(appointment);
   }
 
-  // Prepare bulk operations
-  const operations = Object.values(groupedSlots).map(
-    ({ date, day, times }) => ({
-      updateOne: {
-        filter: { doctorId, date, day },
-        update: {
-          $addToSet: { time: { $each: times } }, // Add only new times
-          $setOnInsert: { status: "available" }, // Set status only if new
-        },
-        upsert: true,
-      },
-    })
-  );
-
-  // Execute all updates in a single bulk write
-  await Appointment.bulkWrite(operations);
-
-  // Fetch the updated appointments to return
-  const updatedAppointments = await Appointment.find({
-    doctorId,
-    date: { $in: availableSlots.map((slot) => slot.date) },
-  });
-
-  res.status(200).json({
+  res.status(201).json({
     message: "Appointment slots created successfully",
-    appointments: updatedAppointments,
+    appointments: createdAppointments,
   });
 });
 
@@ -147,7 +126,7 @@ exports.deleteAppointment = asyncHandler(async (req, res, next) => {
 
 //** 5- Get Available Appointments
 exports.getAvailableAppointments = asyncHandler(async (req, res, next) => {
-  const { doctorId } = req.body;
+  const { doctorId } = req.params;
 
   const doctor = await Doctor.findById(doctorId);
   if (!doctor) {
@@ -161,17 +140,9 @@ exports.getAvailableAppointments = asyncHandler(async (req, res, next) => {
     status: { $in: ["available", "cancelled"] },
   }).select("date time day");
 
-  // فلتر المواعيد اللي لسه فيها أوقات
-  availableAppointments = availableAppointments.filter(
-    (app) => app.time.length > 0
-  );
-
-  if (availableAppointments.length === 0) {
+  if (!availableAppointments) {
     return next(
-      new ApiError(
-        `There is no available Appointments for this doctor ${doctorId}`,
-        404
-      )
+      new ApiError(`No available appointments found for this doctor.`, 404)
     );
   }
 
@@ -184,10 +155,10 @@ exports.getAvailableAppointments = asyncHandler(async (req, res, next) => {
 //** 6- User Books an Appointment
 //* protected as parent
 exports.bookAppointment = asyncHandler(async (req, res, next) => {
-  const { doctorId, date, day, time } = req.body;
+  const { doctorId } = req.params;
+  const { date, day, time } = req.body;
   const parentId = req.parent._id;
 
-  // 1. التحقق من وجود الدكتور
   const doctor = await Doctor.findById(doctorId);
   if (!doctor) {
     return next(
@@ -195,38 +166,30 @@ exports.bookAppointment = asyncHandler(async (req, res, next) => {
     );
   }
 
-  // 2. الحصول على الموعد المتاح
-  const appointment = await Appointment.findOne({
-    doctorId,
-    date,
-    day,
-    status: "available",
-    time: { $in: [time] },
-  });
+  const appointment = await Appointment.findOneAndUpdate(
+    {
+      doctorId,
+      date,
+      day,
+      time,
+      status: "available",
+    },
+    {
+      status: "booked",
+      parentId,
+    },
+    {
+      new: true,
+    }
+  );
 
   if (!appointment) {
     return next(new ApiError(`Selected time slot is not available`, 404));
   }
 
-  // 3. التأكد أن الوقت موجود فعلاً (زيادة أمان)
-  if (!appointment.time.includes(time)) {
-    return next(new ApiError(`Time slot is not found in appointment`, 400));
-  }
-
-  appointment.time = appointment.time.filter((t) => t !== time);
-
-  appointment.parentId = parentId;
-
-  if (appointment.time.length === 0) {
-    appointment.status = "booked";
-  }
-
-  await appointment.save();
-
   res.status(201).json({
     message: "Appointment booked successfully",
     data: appointment,
-    bookedTime: time,
   });
 });
 
@@ -252,108 +215,64 @@ exports.getAllAppointment = asyncHandler(async (req, res, next) => {
 });
 
 //** 9- Cancel Appointment
-//* protected as parent
+// * protected as parent
 exports.cancelAppointment = asyncHandler(async (req, res, next) => {
-  const { appointmentId } = req.body;
+  const { appointmentId } = req.params;
+
   const appointment = await Appointment.findById(appointmentId);
   if (!appointment) {
     return next(
-      new ApiError(`There is no appointment for this id:${appointmentId}`, 404)
+      new ApiError(`There is no appointment for this id: ${appointmentId}`, 404)
     );
   }
 
-  const parent = await Parent.findById(appointment.parentId);
-  if (!parent) {
-    return next(new ApiError(`Parent not found for this appointment`, 404));
-  }
-
-  if (appointment.parentId.toString() !== req.parent._id.toString()) {
+  if (appointment.parentId?.toString() !== req.parent._id.toString()) {
     return next(
-      new ApiError(
-        `You not allowed to access this route -Unauthorized Parent- `,
-        404
-      )
+      new ApiError(`You are not authorized to cancel this appointment.`, 403)
     );
   }
+
   appointment.status = "cancelled";
+  appointment.parentId = undefined;
   await appointment.save();
 
-  // const doctor = await Doctor.findById(appointment.doctorId);
-  // const user_doctor = await User.findById(doctor.user);
-  // const user_parent = await User.findById(parent.user);
-
-  // //* Send confirmation email
-  // let message = `We have received your request to cancel your appointment with Parent. ${user_parent.userName} on ${appointment.date} at ${appointment.time} Your appointment has been successfully canceled.
-  // .`;
-
-  // try {
-  //   await sendEmail({
-  //     email: user_doctor.email,
-  //     subject: "Appointment Cancelled",
-  //     message,
-  //   });
-  // } catch (error) {
-  //   return next(new ApiError(`There was an error sending the email`, 500));
-  // }
-
-  res
-    .status(200)
-    .json({ message: "Appointment cancelled successfully", appointment });
+  res.status(200).json({
+    message: "Appointment cancelled successfully",
+    appointment,
+  });
 });
 
 //** 10- Confirm Appointment
 //* protected as doctor
 exports.confirmAppointment = asyncHandler(async (req, res, next) => {
-  const { appointmentId } = req.body;
+  const { appointmentId } = req.params;
+
   const appointment = await Appointment.findById(appointmentId);
   if (!appointment) {
     return next(
-      new ApiError(`There is no appointment for this id:${appointmentId}`, 404)
+      new ApiError(`There is no appointment for this id: ${appointmentId}`, 404)
     );
   }
 
-  const parent = await Parent.findById(appointment.parentId);
-  if (!parent) {
-    return next(new ApiError(`Parent not found for this appointment`, 404));
-  }
-
-  const doctor = await Doctor.findById(appointment.doctorId);
-  if (!doctor) {
-    return next(new ApiError(`Doctor not found for this appointment`, 404));
-  }
-
-  if (appointment.doctorId.toString() !== req.doctor._id.toString()) {
+  if (appointment.doctorId?.toString() !== req.doctor._id.toString()) {
     return next(
-      new ApiError(
-        `You not allowed to access this route -Unauthorized Doctor- `,
-        404
-      )
+      new ApiError(`You are not authorized to confirm this appointment.`, 403)
+    );
+  }
+
+  if (!appointment.parentId) {
+    return next(
+      new ApiError(`No parent has booked this appointment yet.`, 400)
     );
   }
 
   appointment.status = "confirmed";
   await appointment.save();
 
-  // // const doctor = await Doctor.findById(appointment.doctorId);
-  // const user_doctor = await User.findById(doctor.user);
-  // const user_parent = await User.findById(parent.user);
-
-  // //* Send confirmation email
-  // let message = `We’re pleased to inform you that your appointment with Dr. ${user_doctor.userName} on ${appointment.date} at ${appointment.time} has been confirmed.`;
-
-  // try {
-  //   await sendEmail({
-  //     email: user_parent.email,
-  //     subject: "Appointment Confirmation",
-  //     message,
-  //   });
-  // } catch (error) {
-  //   return next(new ApiError(`There was an error sending the email`, 500));
-  // }
-
-  res
-    .status(200)
-    .json({ message: "Appointment confirmed successfully", appointment });
+  res.status(200).json({
+    message: "Appointment confirmed successfully",
+    appointment,
+  });
 });
 
 //----------------------
@@ -405,6 +324,36 @@ exports.getAllRegisterParentsForDoctor = asyncHandler(
     res.status(200).json({
       message: "parents connected to this doctor",
       parents,
+    });
+  }
+);
+
+// * 12 - Get all available times for a specific day and date
+exports.getAllTimeAvailableForSpecificDayAndDate = asyncHandler(
+  async (req, res, next) => {
+    const { date, day } = req.body;
+
+    const appointments = await Appointment.find({
+      date,
+      day,
+      status: "available",
+    });
+
+    if (!appointments.length) {
+      return next(
+        new ApiError(
+          `There are no available times for date: ${date}, day: ${day}`,
+          404
+        )
+      );
+    }
+
+    const availableTimes = appointments.map((app) => app.time);
+
+    res.status(200).json({
+      status: "Available times",
+      result: availableTimes.length,
+      data: availableTimes,
     });
   }
 );

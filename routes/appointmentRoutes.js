@@ -12,6 +12,7 @@ const {
   getAllAppointment,
   deleteAppointment,
   getAllRegisterParentsForDoctor,
+  getAllTimeAvailableForSpecificDayAndDate,
 } = require("../services/appointmentServices");
 
 const {
@@ -63,7 +64,7 @@ router
   );
 
 router
-  .route("/bookAppointment")
+  .route("/bookAppointment/:doctorId")
   .post(
     AuthServices.protectForParent,
     AuthServices.allowedToParent("parent"),
@@ -95,12 +96,17 @@ router
   );
 
 router
-  .route("/getapp")
+  .route("/getapp/:doctorId")
   .get(getAvailableAppointmentsValidator, getAvailableAppointments);
+
 router.route("/getall").get(getAllAppointment);
 
 router
-  .route("/confirm")
+  .route("/getAvailableTimes")
+  .get(getAllTimeAvailableForSpecificDayAndDate);
+
+router
+  .route("/confirm/:appointmentId")
   .get(
     AuthServices.protectForDoctor,
     AuthServices.allowedToForDoctor("doctor"),
@@ -109,7 +115,7 @@ router
   );
 
 router
-  .route("/cancel")
+  .route("/cancel/:appointmentId")
   .get(
     AuthServices.protectForParent,
     AuthServices.allowedToParent("parent"),
