@@ -331,9 +331,11 @@ exports.getAllRegisterParentsForDoctor = asyncHandler(
 // * 12 - Get all available times for a specific day and date
 exports.getAllTimeAvailableForSpecificDayAndDate = asyncHandler(
   async (req, res, next) => {
+    const { doctorId } = req.params;
     const { date, day } = req.body;
 
     const appointments = await Appointment.find({
+      doctorId,
       date,
       day,
       status: "available",

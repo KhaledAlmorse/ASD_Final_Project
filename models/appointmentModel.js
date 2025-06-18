@@ -16,7 +16,7 @@ const appointmentSchema = new mongoose.Schema(
     date: { type: String, required: true }, // "YYYY-MM-DD"
     day: { type: String, required: true },
 
-    time: [{ type: String, required: true }], // "HH:MM AM/PM"
+    time: { type: String, required: true }, // "HH:MM AM/PM"
 
     status: {
       type: String,

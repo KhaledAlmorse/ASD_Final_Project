@@ -102,7 +102,7 @@ router
 router.route("/getall").get(getAllAppointment);
 
 router
-  .route("/getAvailableTimes")
+  .route("/getAvailableTimes/:doctorId")
   .get(getAllTimeAvailableForSpecificDayAndDate);
 
 router
