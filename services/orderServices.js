@@ -88,61 +88,9 @@ exports.checkoutSession = asyncHandler(async (req, res, next) => {
   res.status(200).json({ status: "success", session });
 });
 
-const createCardOrder = async (session) => {
-  const doctorId = session.client_reference_id;
-  const doctor = await Doctor.findById(doctorId);
-
-  const sessionPrice = doctor.Session_price;
-
-  const parent = await Parent.findOne({ email: session.customer_email });
-  if (!parent) {
-    console.error(`Parent not found with email: ${session.customer_email}`);
-    return;
-  }
-
-  // 3) Create order with default paymentMethodType card
-  const order = await Order.create({
-    parent: parent._id,
-    doctor: doctorId,
-    price: sessionPrice,
-    isPaid: true,
-    paidAt: Date.now(),
-    paymentMethodType: "card",
-  });
-
-  console.log(order);
-};
-
-// @desc    This webhook will run when stripe payment success paid
-// @route   POST /webhook-checkout
-exports.webhookCheckout = asyncHandler(async (req, res, next) => {
-  const sig = req.headers["stripe-signature"];
-
-  let event;
-
-  try {
-    event = stripe.webhooks.constructEvent(
-      req.body,
-      sig,
-      process.env.WEBHOOK_SECRET
-    );
-  } catch (err) {
-    return res.status(400).send(`Webhook Error: ${err.message}`);
-  }
-  if (event.type === "checkout.session.completed") {
-    //  Create order
-    if (event.type === "checkout.session.completed") {
-      try {
-        await createCardOrder(event.data.object);
-      } catch (err) {
-        console.error("Error in createCardOrder:", err);
-      }
-    }
-  }
-
-  res.status(200).json({ received: true });
-});
-
+// @desc    Generate Stripe Payment Sheet for mobile payment
+// @route   GET /api/v1/payment-sheet/:doctorId
+// @access  Private/Parent
 exports.paymentSheet = asyncHandler(async (req, res, next) => {
   try {
     const doctorId = req.params.doctorId;
@@ -173,6 +121,10 @@ exports.paymentSheet = asyncHandler(async (req, res, next) => {
       automatic_payment_methods: {
         enabled: true,
       },
+      metadata: {
+        doctorId: doctor._id.toString(),
+        parentId: req.parent._id.toString(), // لو مسجل الدخول
+      },
     });
 
     // 5) Send response
@@ -186,4 +138,94 @@ exports.paymentSheet = asyncHandler(async (req, res, next) => {
     console.log(error);
     return res.json({ error: true, message: error.message, data: null });
   }
+});
+
+const createCardOrderForWeb = async (session) => {
+  const doctorId = session.client_reference_id;
+  const doctor = await Doctor.findById(doctorId);
+
+  const sessionPrice = doctor.Session_price;
+
+  const parent = await Parent.findOne({ email: session.customer_email });
+  if (!parent) {
+    console.error(`Parent not found with email: ${session.customer_email}`);
+    return;
+  }
+
+  // 3) Create order with default paymentMethodType card
+  const order = await Order.create({
+    parent: parent._id,
+    doctor: doctorId,
+    price: sessionPrice,
+    isPaid: true,
+    paidAt: Date.now(),
+    paymentMethodType: "card",
+  });
+
+  console.log(order);
+};
+
+const createCardOrderForMobile = async (paymentIntent) => {
+  // 1) Get metadata values from PaymentIntent
+  const doctorId = paymentIntent.metadata?.doctorId;
+  const parentId = paymentIntent.metadata?.parentId;
+
+  if (!doctorId || !parentId) {
+    console.error("Missing doctorId or parentId in metadata.");
+    return;
+  }
+
+  // 2) Find doctor and parent from database
+  const doctor = await Doctor.findById(doctorId);
+  const parent = await Parent.findById(parentId);
+
+  if (!doctor || !parent) {
+    console.error("Doctor or Parent not found.");
+    return;
+  }
+
+  // 3) Get session price from doctor
+  const sessionPrice = doctor.Session_price;
+
+  // 4) Create the order
+  const order = await Order.create({
+    parent: parent._id,
+    doctor: doctor._id,
+    price: sessionPrice,
+    isPaid: true,
+    paidAt: Date.now(),
+    paymentMethodType: "card",
+  });
+
+  console.log("Order created successfully:", order);
+};
+
+exports.webhookCheckout = asyncHandler(async (req, res, next) => {
+  const sig = req.headers["stripe-signature"];
+  let event;
+
+  try {
+    event = stripe.webhooks.constructEvent(
+      req.body,
+      sig,
+      process.env.WEBHOOK_SECRET
+    );
+  } catch (err) {
+    return res.status(400).send(`Webhook Error: ${err.message}`);
+  }
+
+  if (event.type === "payment_intent.succeeded") {
+    const paymentIntent = event.data.object;
+
+    try {
+      await createCardOrderForMobile(paymentIntent);
+    } catch (err) {
+      console.error("Failed to create order:", err);
+    }
+  }
+  if (event.type === "checkout.session.completed") {
+    await createCardOrderForWeb(event.data.object);
+  }
+
+  res.status(200).json({ received: true });
 });
