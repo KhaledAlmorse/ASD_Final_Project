@@ -171,7 +171,6 @@ exports.paymentSheet = asyncHandler(async (req, res) => {
     });
   } catch (error) {
     console.log(error);
-    logger.error(`stripe: ${error.message}`);
     return res.json({ error: true, message: error.message, data: null });
   }
 });
