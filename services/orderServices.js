@@ -20,21 +20,7 @@ exports.createSessionCashOrder = asyncHandler(async (req, res, next) => {
   //* 2- get doctor Price
   const PriceOfSession = doctor.Session_price;
 
-  //* 3- get appointment info
-  //   const appointment = await Appointment.find({
-  //     doctorId: doctorId,
-  //     parentId: req.parent._id,
-  //     status: "booked",
-  //   });
-  //   if (!appointment) {
-  //     return next(
-  //       new ApiError(
-  //         `there is no appointment for this doctorId: ${doctorId} and this parentId :${req.parent._id}`
-  //       )
-  //     );
-  //   }
-
-  //* 4- create order
+  //* 3- create order
   const order = await Order.create({
     parent: req.parent._id,
     doctor: doctorId,
@@ -155,4 +141,37 @@ exports.webhookCheckout = asyncHandler(async (req, res, next) => {
   }
 
   res.status(200).json({ received: true });
+});
+
+exports.paymentSheet = asyncHandler(async (req, res) => {
+  try {
+    console.log("strip");
+    // Use an existing Customer ID if this is a returning customer.
+    const customer = await stripe.customers.create();
+    const ephemeralKey = await stripe.ephemeralKeys.create(
+      { customer: customer.id },
+      { apiVersion: "2023-10-16" }
+    );
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount: 109,
+      currency: "egp",
+      customer: customer.id,
+      description: "Your transaction description here",
+      // In the latest version of the API, specifying the automatic_payment_methods parameter is optional because Stripe enables its functionality by default.
+      automatic_payment_methods: {
+        enabled: true,
+      },
+    });
+
+    res.json({
+      paymentIntent: paymentIntent.client_secret,
+      ephemeralKey: ephemeralKey.secret,
+      customer: customer.id,
+      publishableKey: process.env.STRIPE_PUBLIC,
+    });
+  } catch (error) {
+    console.log(error);
+    logger.error(`stripe: ${error.message}`);
+    return res.json({ error: true, message: error.message, data: null });
+  }
 });

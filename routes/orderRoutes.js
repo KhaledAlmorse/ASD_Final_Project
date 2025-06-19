@@ -7,6 +7,7 @@ const {
   updateSessionToPaid,
   checkoutSession,
   webhookCheckout,
+  paymentSheet,
 } = require("../services/orderServices");
 
 // const {
@@ -28,5 +29,6 @@ router.route("/").post(createSessionCashOrder).get(getAllSessionOrder);
 router.route("/:id").get(getSpecificSessionOrder);
 router.route("/:id/pay").put(updateSessionToPaid);
 router.route("/checkout-session/:doctorId").get(checkoutSession);
+router.route("/paymentSheet").post(paymentSheet);
 
 module.exports = router;
