@@ -143,26 +143,39 @@ exports.webhookCheckout = asyncHandler(async (req, res, next) => {
   res.status(200).json({ received: true });
 });
 
-exports.paymentSheet = asyncHandler(async (req, res) => {
+exports.paymentSheet = asyncHandler(async (req, res, next) => {
   try {
-    console.log("strip");
-    // Use an existing Customer ID if this is a returning customer.
+    const doctorId = req.params.doctorId;
+
+    // 1) Get doctor by ID
+    const doctor = await Doctor.findById(doctorId);
+    if (!doctor) {
+      return next(new ApiError(`There is no doctor for this ID: ${doctorId}`));
+    }
+
+    const totalSessionPrice = doctor.Session_price * 100; // Convert to piastres
+
+    // 2) Create a Stripe customer
     const customer = await stripe.customers.create();
+
+    // 3) Create an ephemeral key for mobile apps
     const ephemeralKey = await stripe.ephemeralKeys.create(
       { customer: customer.id },
       { apiVersion: "2023-10-16" }
     );
+
+    // 4) Create a PaymentIntent
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: 5000, // 50 EGP
+      amount: totalSessionPrice,
       currency: "egp",
       customer: customer.id,
-      description: "Your transaction description here",
-      // In the latest version of the API, specifying the automatic_payment_methods parameter is optional because Stripe enables its functionality by default.
+      description: `Session with Dr. ${doctor.name}`,
       automatic_payment_methods: {
         enabled: true,
       },
     });
 
+    // 5) Send response
     res.json({
       paymentIntent: paymentIntent.client_secret,
       ephemeralKey: ephemeralKey.secret,
