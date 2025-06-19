@@ -25,6 +25,22 @@ exports.createAppointment = asyncHandler(async (req, res, next) => {
   for (const slot of availableSlots) {
     const { date, day, time } = slot;
 
+    const existing = await Appointment.findOne({
+      doctorId,
+      date,
+      day,
+      time,
+    });
+
+    if (existing) {
+      return next(
+        new ApiError(
+          `This time slot already exists: ${date} - ${day} - ${time}`,
+          400
+        )
+      );
+    }
+
     const appointment = await Appointment.create({
       doctorId,
       date,

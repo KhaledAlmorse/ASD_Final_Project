@@ -117,7 +117,6 @@ exports.paymentSheet = asyncHandler(async (req, res, next) => {
       amount: totalSessionPrice,
       currency: "egp",
       customer: customer.id,
-      description: `Session with Dr. ${doctor.name}`,
       automatic_payment_methods: {
         enabled: true,
       },
