@@ -232,7 +232,7 @@ exports.cancelAppointment = asyncHandler(async (req, res, next) => {
     );
   }
 
-  appointment.status = "cancelled";
+  appointment.status = "available";
   appointment.parentId = undefined;
   await appointment.save();
 
