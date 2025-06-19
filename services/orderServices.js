@@ -153,7 +153,7 @@ exports.paymentSheet = asyncHandler(async (req, res) => {
       { apiVersion: "2023-10-16" }
     );
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: 109,
+      amount: 5000, // 50 EGP
       currency: "egp",
       customer: customer.id,
       description: "Your transaction description here",
