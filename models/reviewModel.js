@@ -31,7 +31,7 @@ const reviewSchema = new mongoose.Schema(
       type: Date,
     },
   },
-  { timestamps: true }
+  { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
 
 reviewSchema.pre(/^find/, function (next) {
@@ -40,6 +40,11 @@ reviewSchema.pre(/^find/, function (next) {
     select: "userName email role image",
   });
   next();
+});
+
+reviewSchema.virtual("dateOnly").get(function () {
+  if (!this.date) return null;
+  return this.date.toISOString().split("T")[0];
 });
 
 reviewSchema.statics.calcAverageRatingsAndQuantity = async function (doctorId) {
