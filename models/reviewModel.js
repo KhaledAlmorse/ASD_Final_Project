@@ -26,6 +26,10 @@ const reviewSchema = new mongoose.Schema(
       ref: "Doctor",
       required: [true, "Review Must Belong to doctor.."],
     },
+
+    date: {
+      type: Date,
+    },
   },
   { timestamps: true }
 );

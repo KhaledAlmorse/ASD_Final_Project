@@ -23,31 +23,64 @@ exports.createFilterObj = (req, res, next) => {
  * @access private/Review
  */
 
-//--updated
 exports.createReview = asyncHandler(async (req, res) => {
   const review = await Review.create({
     title: req.body.title,
     ratings: req.body.ratings,
     parent: req.parent._id,
     doctor: req.body.doctor,
+    date: Date.now(),
   });
 
-  res.status(200).json({ data: review });
+  // Format date to YYYY-MM-DD
+  const formattedReview = {
+    ...review._doc,
+    date: review.date.toISOString().split("T")[0],
+  };
+
+  res.status(200).json({ data: formattedReview });
 });
+
 /**
  * Get All Review
  * @router Post /api/v1/Reviews
  * @access private/Review
  */
 
-exports.getAllReviews = factory.getAll(Review);
+exports.getAllReviews = asyncHandler(async (req, res) => {
+  const reviews = await Review.find();
+
+  const formattedReviews = reviews.map((review) => {
+    return {
+      ...review._doc,
+      date: review.date.toISOString().split("T")[0], // Only the date part
+    };
+  });
+
+  res.status(200).json({ data: formattedReviews });
+});
+
 /**
  * Get Specific Review
  * @router Post /api/v1/Reviews/:id
  * @access private/Review
  */
 
-exports.getSpecificReviews = factory.getOne(Review);
+exports.getSpecificReviews = asyncHandler(async (req, res) => {
+  const review = await Review.findById(req.params.id);
+
+  if (!review) {
+    return res.status(404).json({ message: "Review not found" });
+  }
+
+  const formattedReview = {
+    ...review._doc,
+    date: review.date.toISOString().split("T")[0], // Only the date part
+  };
+
+  res.status(200).json({ data: formattedReview });
+});
+
 /**
  * Update Specific Review
  * @router Put /api/v1/Reviews/:id
