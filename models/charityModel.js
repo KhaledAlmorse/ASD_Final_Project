@@ -28,10 +28,14 @@ const charitySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-sessionSchema.pre(/^find/, function (next) {
+charitySchema.pre(/^find/, function (next) {
   this.populate({
     path: "charity_medican",
-    select: "medican",
+    select: "medican_name medican_info medican_image",
+    populate: {
+      path: "pharmacy", // ده الـ virtual field اللي جوه parent
+      select: "p_name p_location p_phone",
+    },
   });
   next();
 });
