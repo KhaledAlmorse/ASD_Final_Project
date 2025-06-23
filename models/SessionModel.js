@@ -70,4 +70,17 @@ sessionSchema.pre(/^find/, function (next) {
   next();
 });
 
+//nested populate
+sessionSchema.pre(/^find/, function (next) {
+  this.populate({
+    path: "doctorId",
+    select: "image",
+    populate: {
+      path: "parent", // ده الـ virtual field اللي جوه parent
+      select: "userName",
+    },
+  });
+  next();
+});
+
 module.exports = mongoose.model("Session", sessionSchema);
