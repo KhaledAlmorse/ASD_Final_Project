@@ -14,16 +14,26 @@ const charitySchema = new mongoose.Schema(
       type: String,
       required: [true, "Charity phone is required"],
     },
-    charity_medican: {
-      type: [String],
-      required: [true, "Charity medicin is required"],
-      
-    },
+    charity_medican: [
+      {
+        type: mongoose.Schema.ObjectId,
+        required: [true, "Charity medicin is required"],
+        ref: "Medican",
+      },
+    ],
     logo: {
       type: String,
     },
   },
   { timestamps: true }
 );
+
+sessionSchema.pre(/^find/, function (next) {
+  this.populate({
+    path: "charity_medican",
+    select: "medican",
+  });
+  next();
+});
 
 module.exports = mongoose.model("Charity", charitySchema);
