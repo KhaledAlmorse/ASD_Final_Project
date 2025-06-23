@@ -4,7 +4,7 @@ const factory = require("./handlersFactory");
 
 const multer = require("multer");
 const { cloudinaryConfig } = require("../utils/cloudinary");
-
+const ApiError = require("../utils/apiError");
 
 const multerStorageForImage = multer.diskStorage({});
 
@@ -70,3 +70,17 @@ exports.updateSpecificCharity = factory.updateOne(Charity);
  * @access private
  */
 exports.deleteSpecificCharity = factory.deleteOne(Charity);
+
+exports.getAllMedicianForSpecificCharity = asyncHandler(
+  async (req, res, next) => {
+    const { charityId } = req.params;
+    const charity = await Charity.findById(charityId);
+    if (!charity) {
+      return next(
+        new ApiError(` There is no Charity For This Id ${charityId}`, 400)
+      );
+    }
+
+    res.status(200).json({ status: "Succsess", data: charity.charity_medican });
+  }
+);

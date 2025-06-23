@@ -9,6 +9,7 @@ const {
   getSpecificCharity,
   updateSpecificCharity,
   deleteSpecificCharity,
+  getAllMedicianForSpecificCharity,
 } = require("../services/charityServices");
 
 const {
@@ -45,5 +46,8 @@ router
     updateSpecificCharity
   )
   .delete(deleteCharityValidator, deleteSpecificCharity);
+router
+  .route("/getAllMedicanForCharity/:charityId")
+  .get(getAllMedicianForSpecificCharity);
 
 module.exports = router;

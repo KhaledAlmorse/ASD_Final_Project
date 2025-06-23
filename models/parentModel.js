@@ -84,6 +84,14 @@ parentSchema.virtual("childs", {
   localField: "_id",
 });
 
+parentSchema.pre(/^find/, function (next) {
+  this.populate({
+    path: "childs",
+    select: "childName gender age -parent",
+  });
+  next();
+});
+
 // Pre-save hook
 parentSchema.pre("save", async function (next) {
   if (!this.session_id) {
