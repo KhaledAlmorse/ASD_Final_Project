@@ -48,7 +48,9 @@ class ApiFeatures {
         { qualifications: { $regex: this.queryString.keyword, $options: "i" } },
         { p_name: { $regex: this.queryString.keyword, $options: "i" } },
         { medican_name: { $regex: this.queryString.keyword, $options: "i" } },
-        { charity_medican: { $regex: this.queryString.keyword, $options: "i" } },
+        {
+          charity_address: { $regex: this.queryString.keyword, $options: "i" },
+        },
       ];
 
       this.mongooseQuery = this.mongooseQuery.find(query);
