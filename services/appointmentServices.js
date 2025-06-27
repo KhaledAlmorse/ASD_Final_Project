@@ -344,7 +344,7 @@ exports.getAllRegisterParentsForDoctor = asyncHandler(
   }
 );
 
-// * 12 - Get all available times for a specific day and date
+// * 12 - Get all available times for a specific Doctor
 exports.getAllTimeAvailableForSpecificDotor = asyncHandler(
   async (req, res, next) => {
     const { doctorId } = req.params;
@@ -355,10 +355,7 @@ exports.getAllTimeAvailableForSpecificDotor = asyncHandler(
 
     if (!appointments.length) {
       return next(
-        new ApiError(
-          `There are no available times for date: ${date}, day: ${day}`,
-          404
-        )
+        new ApiError(`There are no available times for Specific doctor`, 404)
       );
     }
 
