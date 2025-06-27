@@ -345,6 +345,34 @@ exports.getAllRegisterParentsForDoctor = asyncHandler(
 );
 
 // * 12 - Get all available times for a specific day and date
+exports.getAllTimeAvailableForSpecificDotor = asyncHandler(
+  async (req, res, next) => {
+    const { doctorId } = req.params;
+    const appointments = await Appointment.find({
+      doctorId,
+      status: "available",
+    });
+
+    if (!appointments.length) {
+      return next(
+        new ApiError(
+          `There are no available times for date: ${date}, day: ${day}`,
+          404
+        )
+      );
+    }
+
+    const availableTimes = appointments.map((app) => app.time);
+
+    res.status(200).json({
+      status: "Available times",
+      result: availableTimes.length,
+      data: availableTimes,
+    });
+  }
+);
+
+// * 12 - Get all available times for a specific day and date
 exports.getAllTimeAvailableForSpecificDayAndDate = asyncHandler(
   async (req, res, next) => {
     const { doctorId } = req.params;
@@ -352,6 +380,8 @@ exports.getAllTimeAvailableForSpecificDayAndDate = asyncHandler(
 
     const appointments = await Appointment.find({
       doctorId,
+      date,
+      day,
       status: "available",
     });
 
