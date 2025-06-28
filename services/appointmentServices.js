@@ -394,7 +394,7 @@ exports.getAllTimeAvailableForSpecificDayAndDate = asyncHandler(
     const availableTimes = appointments.map((app) => app.time);
 
     res.status(200).json({
-      status: "Available times",
+      status: "Available times For Doctor",
       result: availableTimes.length,
       data: availableTimes,
     });
