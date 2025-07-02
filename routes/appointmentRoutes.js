@@ -14,6 +14,7 @@ const {
   getAllRegisterParentsForDoctor,
   getAllTimeAvailableForSpecificDotor,
   getAllTimeAvailableForSpecificDayAndDate,
+  deleteAllAppointmentForSpecificDoctor,
 } = require("../services/appointmentServices");
 
 const {
@@ -126,5 +127,9 @@ router
     cancelAppointmentValidator,
     cancelAppointment
   );
+
+router
+  .route("/deleteAppointment/:doctorId")
+  .delete(deleteAllAppointmentForSpecificDoctor);
 
 module.exports = router;

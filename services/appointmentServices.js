@@ -400,3 +400,17 @@ exports.getAllTimeAvailableForSpecificDayAndDate = asyncHandler(
     });
   }
 );
+
+exports.deleteAllAppointmentForSpecificDoctor = asyncHandler(
+  async (req, res, next) => {
+    //
+    await Appointment.deleteMany({
+      doctorId: req.params.doctorId,
+      status: "available",
+    });
+    res.status(200).json({
+      status: "Success",
+      message: "All Available Appointment Deleted Succssfully !",
+    });
+  }
+);
