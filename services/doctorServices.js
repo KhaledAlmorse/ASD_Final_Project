@@ -66,7 +66,7 @@ exports.pdfName = asyncHandler(async (req, res, next) => {
       overwrite: true,
     });
 
-    req.body.medicalLicense = data.secure_url;
+    req.body.medicalLicense = data.secure_url + ".pdf";
   }
   next();
 });
