@@ -1,6 +1,8 @@
 const asyncHandler = require("express-async-handler");
 const bcrypt = require("bcryptjs");
 const multer = require("multer");
+const path = require("path");
+
 const { cloudinaryConfig } = require("../utils/cloudinary");
 
 const ApiError = require("../utils/apiError");
@@ -51,12 +53,17 @@ const uploadPdf = multer({
   fileFilter: multerFilterForPdf,
 });
 exports.uploadDoctorMedicalLicense = uploadPdf.single("medicalLicense");
+
 exports.pdfName = asyncHandler(async (req, res, next) => {
   if (req.file) {
+    const originalName = path.parse(req.file.originalname).name; // Get the name without extension
+    const publicId = `Cloud/Remote/${originalName}-${Date.now()}.pdf`; // Add timestamp to avoid conflicts
+
     const data = await cloudinaryConfig().uploader.upload(req.file.path, {
-      folder: "Cloud/Remote",
-      resource_type: "raw",
-      use_filename: true,
+      public_id: publicId,
+      resource_type: "raw", // Keep this as 'raw' for PDF
+      use_filename: false, // Avoid automatic filename override
+      overwrite: true,
     });
 
     req.body.medicalLicense = data.secure_url;
