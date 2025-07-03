@@ -60,6 +60,8 @@ router
     AuthServices.allowedToForDoctor("doctor"),
     uploadDoctorImage,
     uploadToCaloud,
+    uploadDoctorMedicalLicense,
+    pdfName,
     updateLoggedDoctorData
   );
 
