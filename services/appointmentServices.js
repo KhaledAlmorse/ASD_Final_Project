@@ -404,8 +404,9 @@ exports.getAllTimeAvailableForSpecificDayAndDate = asyncHandler(
 exports.deleteAllAppointmentForSpecificDoctor = asyncHandler(
   async (req, res, next) => {
     //
+    const { doctorId } = req.params;
     await Appointment.deleteMany({
-      doctorId: req.params.doctorId,
+      doctorId,
       status: "available",
     });
     res.status(200).json({
