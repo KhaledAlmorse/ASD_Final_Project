@@ -57,18 +57,17 @@ exports.uploadDoctorMedicalLicense = uploadPdf.single("medicalLicense");
 exports.pdfName = asyncHandler(async (req, res, next) => {
   if (req.file) {
     const originalName = path.parse(req.file.originalname).name;
-    const publicId = `Cloud/Remote/${originalName}-${Date.now()}.pdf`;
+    const fileName = `${originalName}-${Date.now()}.pdf`;
 
-    const data = await cloudinaryConfig().uploader.upload_large(req.file.path, {
-      public_id: publicId,
+    const data = await cloudinaryConfig().uploader.upload(req.file.path, {
+      folder: "Cloud/Remote",
       resource_type: "raw",
-      use_filename: false,
+      use_filename: true,
+      filename_override: fileName,
       overwrite: true,
-      format: "pdf",
     });
 
-    let pdfOriginalName = data.secure_url;
-    req.body.medicalLicense = pdfOriginalName + ".pdf";
+    req.body.medicalLicense = data.secure_url;
   }
   next();
 });
