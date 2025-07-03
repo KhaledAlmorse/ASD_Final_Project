@@ -67,7 +67,7 @@ exports.pdfName = asyncHandler(async (req, res, next) => {
       format: "pdf",
     });
 
-    const pdfOriginalName = data.secure_url;
+    let pdfOriginalName = data.secure_url;
     req.body.medicalLicense = pdfOriginalName + ".pdf";
   }
   next();
