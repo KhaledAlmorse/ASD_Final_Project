@@ -140,7 +140,7 @@ exports.getAllSessionForSpecificDoctor = asyncHandler(
       return next(new ApiError(`there is no session for this id`));
     }
 
-    res.status(200).json({ data: session, results: session.length });
+    res.status(200).json({ results: session.length, data: session });
   }
 );
 
