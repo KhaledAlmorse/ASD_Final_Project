@@ -21,10 +21,10 @@ const {
 
 const AuthServices = require("../services/authServices");
 
-router.use(
-  AuthServices.protectForParent,
-  AuthServices.allowedToParent("parent")
-);
+// router.use(
+//   AuthServices.protectForParent,
+//   AuthServices.allowedToParent("parent")
+// );
 
 router
   .route("/")
