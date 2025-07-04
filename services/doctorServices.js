@@ -185,7 +185,9 @@ exports.updateLoggedDoctorData = asyncHandler(async (req, res, next) => {
 
   await parent.save();
 
-  res.status(200).json({ data: doctor });
+  const updatedDoctor = await Doctor.findById(req.doctor._id);
+
+  res.status(200).json({ data: updatedDoctor });
 });
 
 /**
