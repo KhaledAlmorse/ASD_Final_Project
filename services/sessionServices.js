@@ -68,11 +68,8 @@ exports.deleteSpecificSession = factory.deleteOne(Session);
 
 exports.getAllSessionForSpecificParent = asyncHandler(
   async (req, res, next) => {
-    const { doctorId } = req.params;
-
     const session = await Session.find({
       parentId: req.parent._id,
-      doctorId: doctorId,
     });
 
     if (!session) {
@@ -85,10 +82,9 @@ exports.getAllSessionForSpecificParent = asyncHandler(
 
 exports.getAllSessionForSpecificParentByStatus = asyncHandler(
   async (req, res, next) => {
-    const { status, doctorId } = req.params;
+    const { status } = req.params;
     const session = await Session.find({
       parentId: req.parent._id,
-      doctorId: doctorId,
       statusOfSession: status,
     });
 
@@ -103,22 +99,6 @@ exports.getAllSessionForSpecificParentByStatus = asyncHandler(
 //*------------------------------------------------------------------------------------- */
 
 //* For Doctor
-
-exports.getAllSessionForSpecificDoctor = asyncHandler(
-  async (req, res, next) => {
-    const { parentId } = req.params;
-    const session = await Session.find({
-      parentId: parentId,
-      doctorId: req.doctor._id,
-    });
-
-    if (!session) {
-      return next(new ApiError(`there is no session for this id`));
-    }
-
-    res.status(200).json({ data: session });
-  }
-);
 
 exports.getAllSessionsForDoctor = asyncHandler(async (req, res, next) => {
   const session = await Session.find({
@@ -148,6 +128,21 @@ exports.getAllSessionsFotDoctorByStatus = asyncHandler(
   }
 );
 
+exports.getAllSessionForSpecificDoctor = asyncHandler(
+  async (req, res, next) => {
+    const { parentId } = req.params;
+    const session = await Session.find({
+      parentId: parentId,
+      doctorId: req.doctor._id,
+    });
+
+    if (!session) {
+      return next(new ApiError(`there is no session for this id`));
+    }
+
+    res.status(200).json({ data: session });
+  }
+);
 exports.getAllSessionForSpecificDoctorByStatus = asyncHandler(
   async (req, res, next) => {
     const { status, parentId } = req.params;
