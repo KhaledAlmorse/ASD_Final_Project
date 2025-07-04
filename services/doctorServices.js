@@ -163,7 +163,7 @@ exports.updateLoggedDoctorPassword = asyncHandler(async (req, res, next) => {
 exports.updateLoggedDoctorData = asyncHandler(async (req, res, next) => {
   const doctor = await Doctor.findById(req.doctor._id);
   if (!doctor) {
-    return next(new ApiError("Parent not found..", 404));
+    return next(new ApiError("Doctor not found..", 404));
   }
 
   doctor.speciailization = req.body.speciailization ?? doctor.speciailization;
