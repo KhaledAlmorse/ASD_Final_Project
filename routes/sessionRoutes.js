@@ -5,8 +5,6 @@ const {
   getSpecificSession,
   updateSpecificSession,
   deleteSpecificSession,
-  getAllSessionForSpecificDoctor,
-  getAllSessionForSpecificDoctorByStatus,
   getAllSessionForSpecificParentByStatus,
   getAllSessionForSpecificParent,
   addCommentToSpecificSession,
@@ -37,7 +35,7 @@ router
 
 // Specific routes FIRST
 router
-  .route("/ForParent/:doctorId")
+  .route("/ForParent")
   .get(
     AuthServices.protectForParent,
     AuthServices.allowedToParent("parent"),
@@ -45,27 +43,11 @@ router
   );
 
 router
-  .route("/ForParent/:doctorId/status/:status")
+  .route("/ForParent/status/:status")
   .get(
     AuthServices.protectForParent,
     AuthServices.allowedToParent("parent"),
     getAllSessionForSpecificParentByStatus
-  );
-
-router
-  .route("/ForDoctor/:parentId")
-  .get(
-    AuthServices.protectForDoctor,
-    AuthServices.allowedToForDoctor("doctor"),
-    getAllSessionForSpecificDoctor
-  );
-
-router
-  .route("/ForDoctor/:parentId/status/:status")
-  .get(
-    AuthServices.protectForDoctor,
-    AuthServices.allowedToForDoctor("doctor"),
-    getAllSessionForSpecificDoctorByStatus
   );
 
 router
