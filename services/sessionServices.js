@@ -140,25 +140,26 @@ exports.getAllSessionForSpecificDoctor = asyncHandler(
       return next(new ApiError(`there is no session for this id`));
     }
 
-    res.status(200).json({ data: session });
+    res.status(200).json({ data: session, results: data.length });
   }
 );
-exports.getAllSessionForSpecificDoctorByStatus = asyncHandler(
-  async (req, res, next) => {
-    const { status, parentId } = req.params;
-    const session = await Session.find({
-      parentId: parentId,
-      doctorId: req.doctor._id,
-      statusOfSession: status,
-    });
 
-    if (!session) {
-      return next(new ApiError(`there is no session for this id..`));
-    }
+// exports.getAllSessionForSpecificDoctorByStatus = asyncHandler(
+//   async (req, res, next) => {
+//     const { status, parentId } = req.params;
+//     const session = await Session.find({
+//       parentId: parentId,
+//       doctorId: req.doctor._id,
+//       statusOfSession: status,
+//     });
 
-    res.status(200).json({ data: session });
-  }
-);
+//     if (!session) {
+//       return next(new ApiError(`there is no session for this id..`));
+//     }
+
+//     res.status(200).json({ data: session });
+//   }
+// );
 
 //* Add Comment to Session
 exports.addCommentToSpecificSession = asyncHandler(async (req, res, next) => {

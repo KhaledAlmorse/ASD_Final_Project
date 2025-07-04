@@ -10,6 +10,7 @@ const {
   addCommentToSpecificSession,
   getAllSessionsForDoctor,
   getAllSessionsFotDoctorByStatus,
+  getAllSessionForSpecificDoctor,
 } = require("../services/sessionServices");
 
 const {
@@ -56,6 +57,14 @@ router
     AuthServices.protectForDoctor,
     AuthServices.allowedToForDoctor("doctor"),
     getAllSessionsForDoctor
+  );
+
+router
+  .route("/allSessionsForDoctorsToOneParent/:parentId")
+  .get(
+    AuthServices.protectForDoctor,
+    AuthServices.allowedToForDoctor("doctor"),
+    getAllSessionForSpecificDoctor
   );
 
 router
