@@ -102,7 +102,7 @@ exports.getAllSessionForParentToOneDoctorByStatus = asyncHandler(
     const session = await Session.find({
       parentId: req.parent._id,
       doctorId,
-      status,
+      statusOfSession: status,
     });
 
     if (!session) {
