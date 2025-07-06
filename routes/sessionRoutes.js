@@ -8,6 +8,8 @@ const {
   getAllSessionForSpecificParentByStatus,
   getAllSessionForSpecificParent,
   addCommentToSpecificSession,
+  getAllSessionForParentToOneDoctor,
+  getAllSessionForParentToOneDoctorByStatus,
   getAllSessionsForDoctor,
   getAllSessionsFotDoctorByStatus,
   getAllSessionForSpecificDoctor,
@@ -41,6 +43,20 @@ router
     AuthServices.protectForParent,
     AuthServices.allowedToParent("parent"),
     getAllSessionForSpecificParent
+  );
+router
+  .route("/ForParentToOneDoctor/:doctorId")
+  .get(
+    AuthServices.protectForParent,
+    AuthServices.allowedToParent("parent"),
+    getAllSessionForParentToOneDoctor
+  );
+router
+  .route("/ForParentToOneDoctor/:doctorId/status/:status")
+  .get(
+    AuthServices.protectForParent,
+    AuthServices.allowedToParent("parent"),
+    getAllSessionForParentToOneDoctorByStatus
   );
 
 router

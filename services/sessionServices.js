@@ -80,6 +80,39 @@ exports.getAllSessionForSpecificParent = asyncHandler(
   }
 );
 
+exports.getAllSessionForParentToOneDoctor = asyncHandler(
+  async (req, res, next) => {
+    const { doctorId } = req.params;
+    const session = await Session.find({
+      parentId: req.parent._id,
+      doctorId,
+    });
+
+    if (!session) {
+      return next(new ApiError(`there is no session for this id`));
+    }
+
+    res.status(200).json({ data: session });
+  }
+);
+
+exports.getAllSessionForParentToOneDoctorByStatus = asyncHandler(
+  async (req, res, next) => {
+    const { doctorId, status } = req.params;
+    const session = await Session.find({
+      parentId: req.parent._id,
+      doctorId,
+      status,
+    });
+
+    if (!session) {
+      return next(new ApiError(`there is no session for this id`));
+    }
+
+    res.status(200).json({ data: session });
+  }
+);
+
 exports.getAllSessionForSpecificParentByStatus = asyncHandler(
   async (req, res, next) => {
     const { status } = req.params;
