@@ -104,7 +104,7 @@ router
 router.route("/getall").get(getAllAppointment);
 
 router
-  .route("/getAvailableTimes/:doctorId")
+  .route("/getAvailableTimes/:doctorId/status/:status")
   .get(getAllTimeAvailableForSpecificDotor);
 router
   .route("/getAvailableTimesForDayAndDate/:doctorId")
