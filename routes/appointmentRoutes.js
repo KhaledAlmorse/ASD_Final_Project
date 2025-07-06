@@ -12,7 +12,8 @@ const {
   getAllAppointment,
   deleteAppointment,
   getAllRegisterParentsForDoctor,
-  getAllTimeAvailableForSpecificDotor,
+  getAllTimeForSpecificDotor,
+  getAllTimeForSpecificDotorByStatus,
   getAllTimeAvailableForSpecificDayAndDate,
   deleteAllAppointmentForSpecificDoctor,
 } = require("../services/appointmentServices");
@@ -103,9 +104,10 @@ router
 
 router.route("/getall").get(getAllAppointment);
 
+router.route("/getTimes/:doctorId").get(getAllTimeForSpecificDotor);
 router
-  .route("/getAvailableTimes/:doctorId/status/:status")
-  .get(getAllTimeAvailableForSpecificDotor);
+  .route("/getTimesByStatus/:doctorId/status/:status")
+  .get(getAllTimeForSpecificDotorByStatus);
 router
   .route("/getAvailableTimesForDayAndDate/:doctorId")
   .post(getAllTimeAvailableForSpecificDayAndDate);
