@@ -14,14 +14,19 @@ const AuthServices = require("../services/authServices");
 
 const router = express.Router();
 
-router.use(
-  AuthServices.protectForParent,
-  AuthServices.allowedToParent("parent")
-);
+// router.use(
+//   AuthServices.protectForParent,
+//   AuthServices.allowedToParent("parent")
+// );
 
 router
   .route("/:sessionId")
-  .post(createReviewSessionValidator, addReviewToSession)
+  .post(
+    AuthServices.protectForParent,
+    AuthServices.allowedToParent("parent"),
+    createReviewSessionValidator,
+    addReviewToSession
+  )
   .get(getAllReviewOnSpecificSession)
   .delete(removeReviewFromSession);
 
