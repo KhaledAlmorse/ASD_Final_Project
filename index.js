@@ -84,17 +84,24 @@ app.all("*", (req, res, next) => {
 //*Global error handel Middlware(inside the express)
 app.use(globalError);
 
-const PORT = process.env.PORT;
-const server = app.listen(PORT, () => {
-  console.log(`App Running On PORT: ${PORT}`);
-});
+const PORT = process.env.PORT || 8000;
 
-//* Global error handle Middlware (outside the express || mongoodb || Server Error)
-process.on("unhandledRejection", (err) => {
-  console.error(`unhandledRejection Errors: ${err.name} | ${err.message}`);
-
-  server.close(() => {
-    console.error(`Shutting down....`);
-    process.exit(1);
+// Only start server if not in Vercel serverless environment
+if (process.env.VERCEL !== '1') {
+  const server = app.listen(PORT, () => {
+    console.log(`App Running On PORT: ${PORT}`);
   });
-});
+
+  //* Global error handle Middleware (outside the express || mongodb || Server Error)
+  process.on("unhandledRejection", (err) => {
+    console.error(`unhandledRejection Errors: ${err.name} | ${err.message}`);
+
+    server.close(() => {
+      console.error(`Shutting down....`);
+      process.exit(1);
+    });
+  });
+}
+
+// Export the Express app for Vercel
+module.exports = app;
