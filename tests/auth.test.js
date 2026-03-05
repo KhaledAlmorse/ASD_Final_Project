@@ -50,4 +50,58 @@ describe('Auth Integration Tests', () => {
     expect(response.statusCode).toBe(400);
     expect(response.body.errors).toBeDefined();
   });
+
+  test('POST /api/v1/auth/login should work for verified parent', async () => {
+    // 1. Create and verify a parent
+    const password = 'password123';
+    const parent = await Parent.create({
+      userName: 'Login Test',
+      email: 'logintest@example.com',
+      password,
+      phone: '01098765432',
+      age: 25,
+      address: 'Alexandria',
+      emailResetVerfied: true // Bypass email verification for this test
+    });
+
+    // 2. Try to login
+    const response = await request(app)
+      .post('/api/v1/auth/login')
+      .send({
+        email: 'logintest@example.com',
+        password
+      });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.token).toBeDefined();
+    expect(response.body.data.email).toBe('logintest@example.com');
+  });
+
+  test('GET /api/v1/parents/getMe should return parent data when authenticated', async () => {
+    // 1. Create verified parent
+    const parent = await Parent.create({
+      userName: 'Me Test',
+      email: 'metest@example.com',
+      password: 'password123',
+      phone: '01011223344',
+      age: 40,
+      address: 'Giza',
+      emailResetVerfied: true
+    });
+
+    // 2. Login to get token
+    const loginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'metest@example.com', password: 'password123' });
+
+    const token = loginRes.body.token;
+
+    // 3. Access getMe
+    const response = await request(app)
+      .get('/api/v1/parents/getMe')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.userName).toBe('Me Test');
+  });
 });
