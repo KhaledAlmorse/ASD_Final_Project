@@ -31,7 +31,9 @@ const { webhookCheckout } = require("./services/orderServices");
 const aiRoute = require("./routes/AiRoutes/aiRoutes");
 
 //* DB Connection
-dbConnection();
+if (process.env.NODE_ENV !== "test") {
+  dbConnection();
+}
 
 //*Express app
 const app = express();
@@ -86,8 +88,8 @@ app.use(globalError);
 
 const PORT = process.env.PORT || 8000;
 
-// Only start server if not in Vercel serverless environment
-if (process.env.VERCEL !== '1') {
+// Only start server if not in Vercel serverless environment and not in test environment
+if (process.env.VERCEL !== '1' && process.env.NODE_ENV !== 'test') {
   const server = app.listen(PORT, () => {
     console.log(`App Running On PORT: ${PORT}`);
   });

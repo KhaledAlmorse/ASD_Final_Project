@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "STRIPE_SECRET=sk_test_mock NODE_ENV=test jest --runInBand --setupFilesAfterEnv ./tests/setup.js",
     "dev": "nodemon index.js"
   },
   "author": "",
@@ -30,6 +30,9 @@
     "uuid": "^11.1.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.7"
+    "jest": "^30.2.0",
+    "mongodb-memory-server": "^11.0.1",
+    "nodemon": "^3.1.7",
+    "supertest": "^7.2.2"
   }
 }
